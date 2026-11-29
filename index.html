@@ -187,10 +187,131 @@ label.lbl { font-size: 12px; font-weight: 800; color: var(--muted); letter-spaci
 .ach .pr { font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
 .ach .tt { font-size: 11.5px; font-weight: 800; color: var(--accent); }
 
+/* 2D garden scene: sky (follows the clock), hills, fence, lawn. Items stand on the lawn; back rows are smaller. */
+.scene { position: relative; width: 100%; aspect-ratio: 1 / .92; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); container-type: inline-size; isolation: isolate; user-select: none; -webkit-user-select: none; }
+.scene .skyl { position: absolute; inset: 0; z-index: -3; }
+.scene.dawn .skyl { background: linear-gradient(180deg, #8fb6e8 0%, #f7c3b0 30%, #ffe3b8 44%); }
+.scene.day .skyl { background: linear-gradient(180deg, #7cc4f2 0%, #bfe6fb 44%); }
+.scene.dusk .skyl { background: linear-gradient(180deg, #5b5ea8 0%, #e88a8f 30%, #ffc48a 44%); }
+.scene.night .skyl { background: linear-gradient(180deg, #0f1638 0%, #2a2f66 44%); }
+.scene .orb { position: absolute; z-index: -2; width: 13cqw; height: 13cqw; border-radius: 50%; top: 7%; right: 10%; background: radial-gradient(circle at 40% 40%, #fff7c2, #ffd34e 65%); box-shadow: 0 0 30px 10px rgba(255, 214, 90, .55); }
+.scene.dawn .orb { top: 22%; right: 70%; background: radial-gradient(circle at 40% 40%, #fff1c9, #ffb05c 65%); }
+.scene.dusk .orb { top: 24%; right: 14%; background: radial-gradient(circle at 40% 40%, #ffe0b0, #ff8a4c 65%); box-shadow: 0 0 34px 12px rgba(255, 140, 80, .5); }
+.scene.night .orb { width: 9cqw; height: 9cqw; background: radial-gradient(circle at 38% 38%, #ffffff, #dfe4f7 70%); box-shadow: 0 0 22px 6px rgba(220, 228, 255, .35); }
+.scene .cloud { position: absolute; z-index: -2; height: 6cqw; width: 22cqw; border-radius: 999px; background: rgba(255, 255, 255, .85); filter: blur(1px); animation: drift 60s linear infinite; }
+.scene .cloud::before { content: ""; position: absolute; width: 11cqw; height: 9cqw; border-radius: 50%; background: inherit; left: 4cqw; top: -4.5cqw; }
+.scene.night .cloud { background: rgba(160, 170, 220, .18); }
+@keyframes drift { from { transform: translateX(-30cqw); } to { transform: translateX(110cqw); } }
+.scene .star { position: absolute; z-index: -2; width: 3px; height: 3px; border-radius: 50%; background: #fff; animation: twinkle 3s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .25; } to { opacity: 1; } }
+.scene .hill { position: absolute; z-index: -2; border-radius: 50%; }
+.scene .hill.a { left: -20%; width: 80%; height: 34%; top: 30%; background: #8cc07e; }
+.scene .hill.b { right: -25%; width: 90%; height: 30%; top: 33%; background: #78b06c; }
+.scene .fence { position: absolute; z-index: -1; left: 0; right: 0; top: 38%; height: 9%;
+  background: linear-gradient(180deg, transparent 22%, #e9dcc6 22% 32%, transparent 32% 62%, #e9dcc6 62% 72%, transparent 72%),
+              repeating-linear-gradient(90deg, #f4ead8 0 4.2cqw, transparent 4.2cqw 7cqw); border-bottom: 3px solid #cbb898; }
+.scene .lawn { position: absolute; z-index: -1; left: 0; right: 0; top: 46%; bottom: 0; background: repeating-linear-gradient(180deg, #9ed18a 0 7cqw, #93c87f 7cqw 14cqw); }
+.scene .lawn::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.18), transparent 40%, rgba(0,0,0,.06)); }
+.scene.dusk .hill, .scene.dusk .lawn, .scene.dusk .fence { filter: saturate(.9) brightness(.9) sepia(.15); }
+.scene.night .hill, .scene.night .lawn, .scene.night .fence { filter: brightness(.45) saturate(.8) hue-rotate(10deg); }
+.scene .shedbg { position: absolute; z-index: -1; left: 6%; top: 25%; width: 20%; height: 20%; }
+.scene .shedbg::before { content: ""; position: absolute; left: -8%; right: -8%; top: 0; height: 42%; background: #a8573e; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.scene .shedbg::after { content: ""; position: absolute; left: 0; right: 0; top: 42%; bottom: 0; background: linear-gradient(90deg, transparent 38%, #6d4a30 38% 62%, transparent 62%) , repeating-linear-gradient(90deg, #c99a6b 0 3.5cqw, #b8875a 3.5cqw 3.8cqw); border-radius: 0 0 2px 2px; }
+.scene.night .shedbg { filter: brightness(.45); }
+.item { position: absolute; transform: translate(-50%, -100%); border: 0; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; line-height: 1; }
+.item::after { content: ""; position: absolute; bottom: -.08em; left: 50%; width: .9em; height: .2em; transform: translateX(-50%); border-radius: 50%; background: rgba(40, 60, 30, .28); z-index: -1; }
+.item .gl { display: block; transform-origin: 50% 100%; animation: sway 4s ease-in-out infinite alternate; }
+.item .gl > span { display: block; }
+@keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+.item .stem { width: .07em; min-width: 2px; background: linear-gradient(90deg, #4f9a52, #3f8443); border-radius: 2px; margin-top: -.08em; }
+.item .ppot { width: .62em; height: .38em; border-radius: .05em .05em .16em .16em; box-shadow: inset 0 .05em 0 rgba(255,255,255,.25); margin-top: -.02em; }
+.item .mound { width: .5em; height: .14em; border-radius: 50% 50% 0 0; background: #8a6145; margin-top: -.03em; }
+.item.sel .gl { filter: drop-shadow(0 0 .12em #fff) drop-shadow(0 0 .2em var(--accent)); }
+.item .badge { position: absolute; top: -.25em; right: -.2em; font-size: .3em; }
+.scene.night .item.glow .gl { filter: drop-shadow(0 0 .25em rgba(255, 170, 70, .95)); }
+.scene.night .item:not(.glow) .gl { filter: brightness(.7); }
+.scene .fly { font-size: 7cqw; z-index: 40; }
+.scene .empty { position: absolute; left: 50%; top: 70%; transform: translate(-50%, -50%); background: rgba(255,255,255,.8); color: #2f2a3a; border-radius: 12px; padding: 8px 12px; font-weight: 800; font-size: 13px; text-align: center; width: 80%; }
+.modes { display: flex; gap: 6px; }
+.modes button { border: 1.5px solid var(--line); background: var(--card); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 800; color: var(--muted); }
+.modes button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+/* 2D shed room */
+.room { position: relative; border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); background: repeating-linear-gradient(90deg, #c99a6b 0 40px, #b8875a 40px 42px); padding: 14px 14px 0; display: flex; flex-direction: column; gap: 12px; container-type: inline-size; }
+.room::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.10), transparent 30%, rgba(0,0,0,.06)); pointer-events: none; }
+.room.night { filter: brightness(.82); }
+.room .garland { position: absolute; left: 0; right: 0; top: 4px; height: 18px; background: radial-gradient(circle, #ffd866 0 3px, transparent 4px) 0 8px / 26px 18px repeat-x, radial-gradient(circle, #ff8fb8 0 3px, transparent 4px) 13px 10px / 26px 18px repeat-x; filter: drop-shadow(0 0 4px rgba(255, 220, 120, .9)); animation: twinkle 1.6s ease-in-out infinite alternate; }
+.room .top { display: flex; justify-content: center; position: relative; padding-top: 6px; }
+.room .win { width: 38%; aspect-ratio: 1.3; border: 6px solid #f1e3c8; border-radius: 6px; position: relative; overflow: hidden; box-shadow: inset 0 0 0 2px rgba(0,0,0,.08), 0 3px 0 rgba(0,0,0,.12); }
+.room .win::before, .room .win::after { content: ""; position: absolute; background: #f1e3c8; }
+.room .win::before { left: 50%; top: 0; bottom: 0; width: 4px; transform: translateX(-50%); }
+.room .win::after { top: 50%; left: 0; right: 0; height: 4px; transform: translateY(-50%); }
+.room .win.dawn { background: linear-gradient(180deg, #8fb6e8, #ffd6b0); } .room .win.day { background: linear-gradient(180deg, #7cc4f2, #c8ecff 70%, #9ed18a 70%); }
+.room .win.dusk { background: linear-gradient(180deg, #5b5ea8, #ffb07a); } .room .win.night { background: radial-gradient(circle at 70% 30%, #fff 0 5px, transparent 6px), linear-gradient(180deg, #0f1638, #2a2f66); }
+.frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 12px; position: relative; padding-top: 10px; }
+.frame { position: relative; aspect-ratio: .9; border-radius: 6px; border: 5px solid #7a5236; background: #fbf6ec; color: #2f2a3a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; font-size: 11px; font-weight: 800; box-shadow: 0 4px 0 rgba(0,0,0,.18); text-align: center; }
+.frame::before { content: ""; position: absolute; top: -18px; left: 50%; width: 46%; height: 13px; transform: translateX(-50%); background: linear-gradient(to top right, transparent calc(50% - 1px), rgba(60,40,25,.6) 50%, transparent calc(50% + 1px)) left / 50% 100% no-repeat, linear-gradient(to top left, transparent calc(50% - 1px), rgba(60,40,25,.6) 50%, transparent calc(50% + 1px)) right / 50% 100% no-repeat; }
+.frame.empty::before { display: none; }
+.frame::after { content: ""; position: absolute; top: -20px; left: 50%; width: 6px; height: 6px; border-radius: 50%; background: #5b3d28; transform: translateX(-50%); }
+.frame .big { font-size: 28px; }
+.frame .s { font-size: 10.5px; }
+.frame.gold { border-color: #d6a73a; } .frame.empty { border: 2px dashed rgba(255,255,255,.75); background: rgba(0,0,0,.08); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.4); box-shadow: none; }
+.frame.sel { outline: 3px solid var(--accent); outline-offset: 2px; }
+.shelf { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 8px; min-height: 52px; padding: 0 8px 6px; flex-wrap: wrap; }
+.shelf::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: 3px; background: #7a5236; box-shadow: 0 4px 0 rgba(0,0,0,.18); }
+.sjar { position: relative; width: 30px; height: 38px; border-radius: 6px 6px 9px 9px; background: rgba(255,255,255,.45); border: 2px solid rgba(255,255,255,.8); overflow: hidden; display: grid; place-items: center; font-size: 16px; }
+.sjar i { position: absolute; left: 0; right: 0; bottom: 0; background: color-mix(in srgb, var(--epic) 55%, transparent); }
+.sjar span { position: relative; }
+.sjar.cr { background: rgba(190, 220, 255, .55); border-color: #cfe6ff; box-shadow: 0 0 12px rgba(150, 200, 255, .9); }
+.floor { position: relative; margin: 0 -14px; padding: 10px 14px 12px; background: repeating-linear-gradient(90deg, #8a6145 0 60px, #7a5236 60px 62px); display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.floor .tool { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.floor .tool .e { font-size: 30px; line-height: 1; }
+.floor svg { width: 46px; height: 36px; }
+
+/* Give-up card */
+.confirm { width: 100%; background: var(--card); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; text-align: center; border: 2px solid color-mix(in srgb, var(--warn) 45%, transparent); }
+.confirm h3 { font-size: 20px; }
+.confirm p { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.45; color: var(--ink); }
+.confirm .s { font-size: 13.5px; }
+
+/* Tutorial */
+.tut .em { font-size: 72px; }
+.tut p { font-size: 15px; line-height: 1.5; }
+.dots { display: flex; justify-content: center; gap: 6px; }
+.dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dots i.on { background: var(--accent); width: 20px; border-radius: 999px; }
+.path { display: flex; justify-content: space-between; gap: 2px; font-size: 10.5px; font-weight: 800; color: var(--muted); }
+.path div { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: 1; }
+.path b { font-size: 20px; }
+
+/* Memories calendar */
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-head h2 { flex: 1; text-align: center; }
+.cal-head button { width: 40px; height: 40px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); font-size: 18px; font-weight: 800; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal .wd { text-align: center; font-size: 11px; font-weight: 800; color: var(--muted); padding: 2px 0; }
+.cal .d { position: relative; aspect-ratio: .82; border: 0; border-radius: 10px; background: var(--card); padding: 4px 2px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 13px; font-weight: 800; min-width: 0; box-shadow: 0 2px 6px rgba(80,50,90,.06); }
+.cal .d .ic { font-size: 11px; line-height: 1.1; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.cal .d.l1 { background: color-mix(in srgb, var(--good) 14%, var(--card)); }
+.cal .d.l2 { background: color-mix(in srgb, var(--good) 30%, var(--card)); }
+.cal .d.l3 { background: color-mix(in srgb, var(--good) 48%, var(--card)); }
+.cal .d.perfect { box-shadow: inset 0 0 0 2px var(--gold); }
+.cal .d.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cal .d.sel { outline: 3px solid var(--xp); outline-offset: 1px; }
+.cal .d:disabled { opacity: .35; cursor: default; box-shadow: none; }
+.cal .d.pad { visibility: hidden; }
+.legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.day-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.day-list li { display: flex; gap: 8px; align-items: baseline; font-weight: 700; font-size: 14px; }
+.day-list li span:first-child { width: 22px; text-align: center; flex: none; }
+textarea.memo { font-family: var(--body); font-size: 15px; font-weight: 600; min-height: 90px; }
+.photo { width: 100%; border-radius: 14px; display: block; max-height: 420px; object-fit: cover; }
+.sharecard { width: 100%; border-radius: 14px; display: block; }
+
 /* Bottom nav */
 nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: color-mix(in srgb, var(--card) 94%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); }
-nav .in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
-nav button { border: 0; background: none; padding: 8px 0 9px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; font-weight: 800; color: var(--muted); }
+nav .in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); }
+nav button { border: 0; background: none; padding: 8px 0 9px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 10.5px; min-width: 0; font-weight: 800; color: var(--muted); }
 nav button span { font-size: 21px; }
 nav button[aria-current="page"] { color: var(--accent); }
 
@@ -508,6 +629,7 @@ function newState() {
     focus: { active: null, mins: 25, habitId: "" },
     stats: { waterings: 0, perfectDays: 0, bestStage: 0, focusDone: 0, focus60: 0, focusMins: 0, petals: 0, placed: 0, goldEarned: 0 },
     flags: {}, ach: {},
+    tutSeen: false, memories: {}, bfLog: [],
   };
 }
 let S = null;
@@ -557,6 +679,7 @@ function rollButterfly(reason) {
   const used = [...tileUsed().keys()];
   S.visit = { date: dayKey(), sp: fly.key, tile: used.length ? used[Math.floor(Math.random() * used.length)] : 14 };
   S.journal[fly.key] = (S.journal[fly.key] || 0) + 1;
+  S.bfLog.unshift({ d: dayKey(), sp: fly.key }); S.bfLog.length = Math.min(S.bfLog.length, 300);
   earn(BUTTERFLY_GIFT.xp, BUTTERFLY_GIFT.gold);
   return fly;
 }
@@ -602,13 +725,14 @@ function chime(notes) {
 const buzz = ms => { try { navigator.vibrate?.(ms); } catch {} };
 function floatText(x, y, text, color) { const f = el("div", { class: "float", text }); f.style.left = x + "px"; f.style.top = y + "px"; f.style.color = color; document.body.append(f); setTimeout(() => f.remove(), 1200); }
 function toast(text) { const box = document.getElementById("toasts"); const t = el("div", { class: "toast", text }); box.append(t); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => t.remove(), 3200); }
-function modal(em, title, body, extra, emStyle) {
+// btn: the label on the close button, chosen to fit the moment ("Let's go", "Beautiful", "I'll try again"...).
+function modal(em, title, body, extra, emStyle, btn = "Got it") {
   document.querySelector(".modal")?.remove();
   const close = () => m.remove();
   const box = el("div", { class: "box" }, el("div", { class: "em", text: em, style: emStyle || null }), el("h3", { text: title }),
-    body ? el("p", { text: body }) : null, extra || null, el("button", { class: "btn wide", text: "Nice", onclick: close }));
+    body ? el("p", { text: body }) : null, extra || null, el("button", { class: "btn wide", text: btn, onclick: close }));
   const m = el("div", { class: "modal", role: "dialog", "aria-modal": "true", onclick: e => { if (e.target === m) close(); } }, box);
-  document.body.append(m); box.querySelector(".btn.wide").focus();
+  document.body.append(m); box.lastElementChild.focus();
 }
 const bfStyle = sp => `filter: hue-rotate(${sp.hue}deg) saturate(1.3);`;
 function plantGlyph(plantKey, st, wilt) {
@@ -629,7 +753,7 @@ function toggleHabit(h, ev) {
     S.xp -= xp; S.gold -= gold; S.xpLog[t] = Math.max(0, (S.xpLog[t] || 0) - xp); S.stats.waterings--;
     if (petal && S.petals[petal] > 0) { S.petals[petal]--; S.stats.petals--; }
     h.growth = Math.max(0, h.growth - 1); delete h.done[t];
-    if (!S.habits.some(o => o.done[t])) delete S.days[t];
+    const left = S.habits.filter(o => o.done[t]).length; if (left) S.days[t] = left; else delete S.days[t];
     save(); render(); return;
   }
   const wasThirsty = isThirsty(h), lvlBefore = levelInfo(S.xp).level, stBefore = stageOf(h.growth);
@@ -637,7 +761,7 @@ function toggleHabit(h, ev) {
   // Petals fall from plants that have flowers (Bud and up).
   const petal = stBefore >= 4 && Math.random() < 0.35 ? h.plant : null;
   h.growth++; h.done[t] = [rw.xp, rw.gold, petal];
-  earn(rw.xp, rw.gold); S.stats.waterings++; S.days[t] = 1;
+  earn(rw.xp, rw.gold); S.stats.waterings++; S.days[t] = S.habits.filter(o => o.done[t]).length; // plants watered that day (for Memories)
   if (petal) addPetals(petal, 1);
   if (wasThirsty) S.flags.comeback = true;
   if (new Date().getHours() < 7) S.flags.early = true;
@@ -649,7 +773,7 @@ function toggleHabit(h, ev) {
   // Perfect day
   if (!S.perfect[t] && S.habits.length && S.habits.every(o => o.done[t])) {
     S.perfect[t] = 1; S.stats.perfectDays++; earn(PERFECT_BONUS.xp, PERFECT_BONUS.gold);
-    later.push(() => { chime([659, 784, 988, 1319]); modal("🌟", "Perfect day!", `Every plant watered. +${PERFECT_BONUS.gold} gold and +${PERFECT_BONUS.xp} XP.`); });
+    later.push(() => { chime([659, 784, 988, 1319]); modal("🌟", "Perfect day!", `Every plant watered. +${PERFECT_BONUS.gold} gold and +${PERFECT_BONUS.xp} XP.`, null, null, "Let's go"); });
   }
   // Weekly seed packet: water on 5 of 7 days (Mon–Sun)
   const wk = weekKey();
@@ -657,7 +781,7 @@ function toggleHabit(h, ev) {
     S.packets[wk] = 1;
     const seed = pickWeighted(PLANT_KEYS, k => RAR_W[PLANTS[k].rarity]);
     S.seeds[seed] = (S.seeds[seed] || 0) + 1; earn(0, 30);
-    later.push(() => { chime([523, 784, 1047]); modal("🎁", "Weekly seed packet!", `5 days watered this week. You got ${PLANTS[seed].name} seeds (${PLANTS[seed].rarity}) and 30 gold. Plant them in Settings or swap a plant's flower.`, null); });
+    later.push(() => { chime([523, 784, 1047]); modal("🎁", "Weekly seed packet!", `5 days watered this week. You got ${PLANTS[seed].name} seeds (${PLANTS[seed].rarity}) and 30 gold. Plant them in Settings or swap a plant's flower.`, null, null, "Collect"); });
   }
   // Daily butterfly roll on the first watering of the day
   if (S.lastRoll !== t) {
@@ -666,7 +790,7 @@ function toggleHabit(h, ev) {
     if (fly) later.push(() => butterflyModal(fly));
   }
   const lvlAfter = levelInfo(S.xp).level, stAfter = stageOf(h.growth);
-  if (lvlAfter > lvlBefore) later.push(() => { chime([523, 659, 784, 1047]); modal("⭐", `Level ${lvlAfter}!`, "Your garden grows with you."); });
+  if (lvlAfter > lvlBefore) later.push(() => { chime([523, 659, 784, 1047]); modal("⭐", `Level ${lvlAfter}!`, "Your garden grows with you.", null, null, "Let's go"); });
   if (stAfter > stBefore) later.push(() => toast(`${h.name} grew into a ${STAGES[stAfter].name.toLowerCase()}! Now pays ×${STAGES[stAfter].mult}.`));
   afterAction();
   runQueue(later);
@@ -686,7 +810,7 @@ function runQueue(list) {
   };
   next();
 }
-function butterflyModal(fly) { chime([784, 988, 1175, 1568]); buzz([20, 40, 20]); modal("🦋", `A ${fly.name} visited!`, `${fly.rarity[0].toUpperCase() + fly.rarity.slice(1)} butterfly. It left ${BUTTERFLY_GIFT.gold} gold and ${BUTTERFLY_GIFT.xp} XP, and it's in your journal now.`, null, bfStyle(fly)); }
+function butterflyModal(fly) { chime([784, 988, 1175, 1568]); buzz([20, 40, 20]); modal("🦋", `A ${fly.name} visited!`, `${fly.rarity[0].toUpperCase() + fly.rarity.slice(1)} butterfly. It left ${BUTTERFLY_GIFT.gold} gold and ${BUTTERFLY_GIFT.xp} XP, and it's in your journal now.`, null, bfStyle(fly), "Beautiful"); }
 function useMulch() {
   const t = dayKey();
   if (S.mulchWeek === weekKey()) { toast("You've already had a rest day this week."); return; }
@@ -759,13 +883,20 @@ function focusCheck() {
   if (now - b > FOCUS_GRACE_MS && b < end) return finishFocus(false);
   if (now >= end) return finishFocus(true);
 }
-function finishFocus(ok) {
+// why: "gaveup" (tapped Give up) or "left" (left the app too long). Failing is kind: nothing else is lost.
+function finishFocus(ok, why = "left") {
   const a = S.focus.active; if (!a) return;
   S.focus.active = null; clearInterval(tick); releaseAwake();
   const later = [];
   if (!ok) {
     S.dried++; S.focusLog.unshift({ d: dayKey(), m: a.mins, f: a.flower, ok: false }); S.focusLog.length = Math.min(S.focusLog.length, 300);
-    later.push(() => modal("🥀", "Your focus flower dried out", "You left the app before the timer finished. Nothing else is lost. Try a shorter session next time."));
+    const did = Math.max(0, Math.floor((Date.now() - a.start) / 60000));
+    const shorter = Object.keys(FOCUS).map(Number).filter(m => m < a.mins).at(-1);
+    const tip = shorter ? `Next time, try a ${shorter}-minute session, or put your phone face down and come back stronger.` : "Next time, put your phone face down, take a breath, and come back stronger.";
+    const tried = did >= 1 ? `You still showed up and focused for ${did} ${did === 1 ? "minute" : "minutes"}. That counts.` : "You still showed up, and that counts.";
+    const head = why === "gaveup" ? "Not today, and that's okay" : "Your focus flower dried out";
+    const lead = why === "gaveup" ? "Every gardener loses a flower sometimes." : "You left Garden for more than 10 seconds, so the flower dried out. It happens to everyone.";
+    later.push(() => { chime([440, 392]); modal("🥀", head, `${lead} ${tried} Nothing else is lost: your plants, gold and progress are safe. ${tip}`, null, null, "I'll try again"); });
     save(); render(); runQueue(later); return;
   }
   const cfg = FOCUS[a.mins], lvlBefore = levelInfo(S.xp).level;
@@ -775,11 +906,11 @@ function finishFocus(ok) {
   S.focusLog.unshift({ d: dayKey(), m: a.mins, f: a.flower, ok: true }); S.focusLog.length = Math.min(S.focusLog.length, 300);
   const f = PLANTS[a.flower];
   later.push(() => { chime([523, 659, 784, 1047, 1319]); buzz([30, 50, 30]);
-    modal(f.em, `${f.name} bloomed!`, `${a.mins} minutes locked in. +${cfg.xp} XP, +${cfg.gold} gold, +${cfg.petals} ${f.name.toLowerCase()} ${cfg.petals === 1 ? "petal" : "petals"}. It's pressed into your herbarium.`); });
+    modal(f.em, `${f.name} bloomed!`, `${a.mins} minutes locked in. +${cfg.xp} XP, +${cfg.gold} gold, +${cfg.petals} ${f.name.toLowerCase()} ${cfg.petals === 1 ? "petal" : "petals"}. It's pressed into your herbarium.`, null, null, "Beautiful"); });
   const h = S.habits.find(x => x.id === a.habitId);
   if (h && !h.done[dayKey()]) later.push(() => { const btn = document.createElement("button"); document.body.append(btn); toggleHabit(h, { currentTarget: btn }); btn.remove(); toast(`${h.name} watered by your focus session.`); });
   if (a.mins === 60) { const fly = rollButterfly(); if (fly) later.push(() => butterflyModal(fly)); }
-  if (levelInfo(S.xp).level > lvlBefore) later.push(() => modal("⭐", `Level ${levelInfo(S.xp).level}!`, "Your garden grows with you."));
+  if (levelInfo(S.xp).level > lvlBefore) later.push(() => modal("⭐", `Level ${levelInfo(S.xp).level}!`, "Your garden grows with you.", null, null, "Let's go"));
   afterAction(); runQueue(later);
 }
 function updateFocusView() {
@@ -795,7 +926,47 @@ function updateFocusView() {
 }
 
 /* ============ Views ============ */
-let view = "garden", bookTab = "trophies", confirmKey = null, settingsOpen = false;
+let view = "garden", bookTab = "trophies", confirmKey = null, settingsOpen = false, gardenMode = "view";
+// Time of day for the 2D scenes: dawn, day, dusk or night.
+function skyPhase(d = new Date()) { const h = d.getHours() + d.getMinutes() / 60; return h >= 5 && h < 7 ? "dawn" : h >= 7 && h < 17 ? "day" : h >= 17 && h < 19.5 ? "dusk" : "night"; }
+const NO_STEM = new Set(["cactus", "gum", "lotus"]);
+// The garden as a side-on picture. Each grid spot keeps its place: grid rows become depth (top row = back, smaller).
+function gardenScene(t, used) {
+  const ph = skyPhase();
+  const sc = el("div", { class: "scene " + ph, role: "group", "aria-label": `Your garden at ${ph === "day" ? "daytime" : ph}` },
+    el("div", { class: "skyl" }), el("div", { class: "orb" }),
+    ph === "night" ? [[8, 10], [22, 6], [35, 16], [48, 8], [60, 18], [74, 5], [86, 14], [15, 24], [55, 27], [92, 28]].map(([x, y], i) => el("i", { class: "star", style: `left:${x}%;top:${y}%;animation-delay:${i * .3}s` })) : null,
+    el("div", { class: "cloud", style: "top:9%;animation-duration:70s" }), el("div", { class: "cloud", style: "top:20%;animation-duration:95s;animation-delay:-50s;transform:scale(.7)" }),
+    el("div", { class: "hill a" }), el("div", { class: "hill b" }), el("div", { class: "shedbg", "aria-hidden": "true" }), el("div", { class: "fence" }), el("div", { class: "lawn" }));
+  const pos = i => { const c = i % COLS, r = Math.floor(i / COLS), s = .6 + .4 * r / (ROWS - 1);
+    return { s, r, left: 50 + (c - 2.5) * 15 * (.82 + .18 * r / (ROWS - 1)), top: 51 + r * 8.8 }; };
+  for (const [i, o] of used) {
+    const p = pos(i), kids = [];
+    let label, cls = "item";
+    if (o.kind === "plant") {
+      const h = o.h, st = stageOf(h.growth), th = isThirsty(h);
+      const stem = st >= 4 && !NO_STEM.has(h.plant) ? [0, 0, 0, 0, .3, .5, .72][st] : 0;
+      kids.push(el("span", { class: "gl", style: `animation-delay:${-(i % 7) * .6}s` }, plantGlyph(h.plant, st, th)));
+      if (stem) kids.push(el("i", { class: "stem", style: `height:${stem}em` }));
+      kids.push(h.pot ? el("i", { class: "ppot", style: `background:${ITEMS[h.pot].color}` }) : el("i", { class: "mound" }));
+      if (st === 6 && !th) kids.push(el("span", { class: "badge", text: "✨" }));
+      label = `${h.name}: ${PLANTS[h.plant].name}, ${STAGES[st].name}${th ? ", thirsty" : ""}`;
+    } else {
+      const it = ITEMS[o.d.key];
+      kids.push(el("span", { class: "gl", style: "animation:none" }, el("span", { text: it?.em || "?" })));
+      if (o.d.key === "lantern") cls += " glow";
+      label = it?.name || "Decoration";
+    }
+    if (selTile === i) cls += " sel";
+    sc.append(el("button", { class: cls, "aria-label": label, style: `left:${p.left}%;top:${p.top}%;font-size:calc(${p.s.toFixed(3)} * 14.5cqw);z-index:${10 + p.r}`, onclick: () => { picking = null; selTile = selTile === i ? null : i; render(); } }, kids));
+  }
+  if (!used.size) sc.append(el("div", { class: "empty", text: "Your garden is empty. Plant a habit in Settings (⚙️)." }));
+  if (S.visit && S.visit.date === t) {
+    const sp = SPECIES.find(s => s.key === S.visit.sp);
+    if (sp) { const p = pos(S.visit.tile); sc.append(el("div", { class: "fly", text: "🦋", style: bfStyle(sp) + `left:${p.left + 3}%;top:${p.top - 22 * p.s}%`, title: sp.name })); }
+  }
+  return sc;
+}
 function ViewGarden() {
   const t = dayKey(), used = tileUsed(), b = beauty();
   const [qt, qa] = quoteForDay(fromKey(t));
@@ -808,8 +979,9 @@ function ViewGarden() {
       el("div", { class: "bar" }, el("i", { style: `width:${Math.round(bk.hrs / 8 * 100)}%` }))));
   basket.querySelector(".grow").style.flex = "1";
 
-  const plot = el("div", { class: "plot", role: "grid", "aria-label": "Your garden" });
-  for (let i = 0; i < TILES; i++) {
+  const arrange = gardenMode === "arrange" || placing || moving;
+  const plot = arrange ? el("div", { class: "plot", role: "grid", "aria-label": "Your garden, arrange mode" }) : gardenScene(t, used);
+  for (let i = 0; arrange && i < TILES; i++) {
     const o = used.get(i); let kids = [], label = "Empty spot";
     if (o?.kind === "plant") {
       const th = isThirsty(o.h), st = stageOf(o.h.growth);
@@ -820,7 +992,7 @@ function ViewGarden() {
     } else if (o?.kind === "decor") { const it = ITEMS[o.d.key]; kids.push(el("span", { text: it?.em || "?" })); label = it?.name || "Decoration"; }
     plot.append(el("button", { class: "tile" + (o ? "" : " free") + (placing || moving ? " placing" : "") + (selTile === i ? " sel" : ""), "aria-label": label, onclick: () => tapTile(i) }, kids));
   }
-  if (S.visit && S.visit.date === t) {
+  if (arrange && S.visit && S.visit.date === t) {
     const sp = SPECIES.find(s => s.key === S.visit.sp);
     if (sp) { const f = el("div", { class: "fly", text: "🦋", style: bfStyle(sp), title: sp.name }); const c = S.visit.tile % COLS, r = Math.floor(S.visit.tile / COLS);
       f.style.left = `calc(8px + ${(c + 0.45) / COLS} * (100% - 16px))`; f.style.top = `calc(8px + ${(r - 0.1) / ROWS} * (100% - 16px))`; plot.append(f); }
@@ -837,7 +1009,7 @@ function ViewGarden() {
       const seeds = PLANT_KEYS.filter(k => S.seeds[k] > 0 && k !== h.plant);
       bar = el("div", { class: "bar-box" },
         el("div", { class: "what" }, h.name, el("small", { text: moving ? "Now tap an empty spot" : `${PLANTS[h.plant].name} · ${STAGES[st].name} · ${h.growth} growth${h.pot ? " · in a " + ITEMS[h.pot].name.toLowerCase() : ""}` })),
-        !moving ? el("button", { class: "btn small", text: "Move", onclick: () => { moving = true; picking = null; render(); } }) : null,
+        !moving ? el("button", { class: "btn small", text: "Move", onclick: () => { moving = true; gardenMode = "arrange"; picking = null; render(); } }) : null,
         !moving ? el("button", { class: "btn ghost small", text: "Pot", onclick: () => { picking = picking === "pot" ? null : "pot"; render(); } }) : null,
         !moving ? el("button", { class: "btn ghost small", text: "Swap flower", onclick: () => { picking = picking === "seed" ? null : "seed"; render(); } }) : null,
         el("button", { class: "btn ghost small", text: moving ? "Cancel" : "Close", onclick: () => { selTile = null; moving = false; picking = null; render(); } }),
@@ -847,7 +1019,7 @@ function ViewGarden() {
     } else {
       const it = ITEMS[o.d.key];
       bar = el("div", { class: "bar-box" }, el("div", { class: "what" }, it.name, el("small", { text: moving ? "Now tap an empty spot" : `+${it.beauty} beauty` })),
-        !moving ? el("button", { class: "btn small", text: "Move", onclick: () => { moving = true; render(); } }) : null,
+        !moving ? el("button", { class: "btn small", text: "Move", onclick: () => { moving = true; gardenMode = "arrange"; render(); } }) : null,
         !moving ? el("button", { class: "btn ghost small", text: "Put away", onclick: () => { S.decor = S.decor.filter(d => d !== o.d); S.inv[o.d.key] = (S.inv[o.d.key] || 0) + 1; selTile = null; afterAction(); } }) : null,
         el("button", { class: "btn ghost small", text: moving ? "Cancel" : "Close", onclick: () => { selTile = null; moving = false; render(); } }));
     }
@@ -873,7 +1045,10 @@ function ViewGarden() {
   return [
     el("div", { class: "sign" }, q, el("small", { text: "— " + qa })),
     basket,
-    el("section", {}, el("div", { class: "head" }, el("h2", { text: "Your garden" }), el("div", { class: "chips" }, el("span", { class: "chip", text: `Beauty ${b}` }), el("span", { class: "chip", text: `🦋 ${Math.round(butterflyChance(b) * 100)}%` }))), plot, bar, storage),
+    el("section", {}, el("div", { class: "head" }, el("h2", { text: "Your garden" }), el("div", { class: "chips" }, el("span", { class: "chip", text: `Beauty ${b}` }), el("span", { class: "chip", text: `🦋 ${Math.round(butterflyChance(b) * 100)}%` }))),
+      el("div", { class: "row" }, el("p", { class: "note grow", text: arrange ? "Arrange: tap a plant or decoration, then Move. Rows at the top sit at the back." : "Tap a plant to see how it's growing." }),
+        el("div", { class: "modes", role: "group", "aria-label": "Garden view" }, [["view", "🌄 View"], ["arrange", "✋ Arrange"]].map(([k, n]) => el("button", { "aria-pressed": String((arrange ? "arrange" : "view") === k), onclick: () => { gardenMode = k; moving = false; placing = null; selTile = null; picking = null; render(); } }, n)))),
+      plot, bar, storage),
     el("section", {}, el("div", { class: "head" }, el("h2", { text: "Water today" }), el("span", { class: "dayline", text: `${doneCount}/${S.habits.length} · ${weekWatered()}/5 days for this week's seed packet` })),
       S.habits.length ? list : el("p", { class: "note", text: "No plants yet. Add habits in Settings (⚙️)." }), rest),
     ViewGoal(),
@@ -899,6 +1074,16 @@ function ViewGoal() {
     el("label", { class: "lbl", text: `Day ${age} of your garden` }),
     el("div", { class: "miles" }, miles.map(([d, n]) => el("div", { class: "mile" + (age >= d ? " on" : "") }, el("b", { text: age >= d ? "✓" : `${d - age}d` }), n))));
 }
+function giveUpCard(a) {
+  const total = a.mins * 60000, left = Math.max(0, a.start + total - Date.now());
+  const pct = Math.round((1 - left / total) * 100), f = PLANTS[a.flower];
+  return el("div", { class: "confirm", role: "alertdialog", "aria-labelledby": "gu-h" },
+    el("h3", { id: "gu-h", text: "Are you sure you want to stop?" }),
+    el("p", { text: left < 60000 ? `Your ${f.name.toLowerCase()} is ${pct}% grown, with less than a minute to go!` : `Your ${f.name.toLowerCase()} is ${pct}% grown, with about ${Math.ceil(left / 60000)} ${Math.ceil(left / 60000) === 1 ? "minute" : "minutes"} to go.` }),
+    el("p", { class: "s", text: "If you give up now, it dries out and you won't get this session's XP, gold or petals. Everything else stays safe." }),
+    el("button", { class: "btn wide", text: "Keep going 💪", onclick: () => { confirmKey = null; render(); } }),
+    el("button", { class: "btn ghost", text: "Yes, give up", onclick: () => { confirmKey = null; finishFocus(false, "gaveup"); } }));
+}
 function ViewFocus() {
   const a = S.focus.active;
   if (a) {
@@ -908,7 +1093,7 @@ function ViewFocus() {
       el("div", { class: "pot" }, el("div", { class: "plant", id: "fplant", "data-st": "x" }), el("div", { class: "vase" })),
       el("div", { class: "timer", id: "ftimer", text: "" }),
       el("p", { class: "note", text: "Keep this screen open. Put your phone face down and do the work. Leaving the app for more than 10 seconds dries the flower." }),
-      confirmKey === "giveup" ? el("div", { class: "row" }, el("button", { class: "btn", text: "Yes, give up", onclick: () => { confirmKey = null; finishFocus(false); } }), el("button", { class: "btn ghost", text: "Keep going", onclick: () => { confirmKey = null; render(); } }))
+      confirmKey === "giveup" ? giveUpCard(a)
         : el("button", { class: "btn ghost small", text: "Give up", onclick: () => { confirmKey = "giveup"; render(); } }));
     setTimeout(updateFocusView, 0);
     return [el("h2", { text: "Focus" }), st];
@@ -944,8 +1129,25 @@ function ViewShed() {
     lights: () => "Glowing",
   })[k]?.() || "";
   const wallInv = Object.keys(S.inv).filter(k => ITEMS[k]?.type === "wall" && S.inv[k] > 0);
-  const wall = el("div", { class: "wall" }, walls.map((w, i) => el("button", { class: "hook" + (w ? " full" : ""), "aria-label": w ? ITEMS[w].name : "Empty hook", onclick: () => { hookPick = hookPick === i ? null : i; render(); } },
+  const ph = skyPhase();
+  const frames = el("div", { class: "frames" }, walls.map((w, i) => el("button", { class: "frame" + (w ? (ITEMS[w].price >= 150 ? " gold" : "") : " empty") + (hookPick === i ? " sel" : ""), "aria-label": w ? ITEMS[w].name : "Empty hook", onclick: () => { hookPick = hookPick === i ? null : i; render(); } },
     w ? [el("span", { class: "big", text: ITEMS[w].em }), el("span", { text: ITEMS[w].name }), el("span", { class: "s", text: live(w) })] : [el("span", { class: "big", text: "🪝" }), "Empty hook"])));
+  const shelfJars = PLANT_KEYS.filter(k => S.crystals[k] || S.petals[k]).map(k => S.crystals[k]
+    ? el("div", { class: "sjar cr", title: `Crystal ${PLANTS[k].name}` }, el("span", { class: "crystal", text: PLANTS[k].em }))
+    : el("div", { class: "sjar", title: `${PLANTS[k].name} petals: ${S.petals[k]}/${PETALS_PER_CRYSTAL}` }, el("i", { style: `height:${Math.min(100, S.petals[k] / PETALS_PER_CRYSTAL * 100)}%` }), el("span", { text: PLANTS[k].em })));
+  const canCol = ["#9aa3ad", "#c8784a", "#d4a93c", "#f2c94c"][S.can];
+  const canSvg = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 46 36" aria-hidden="true"><path d="M30 14 L44 6 L45 9 L33 19 Z" fill="${canCol}" stroke="rgba(0,0,0,.25)"/><rect x="8" y="12" width="24" height="22" rx="4" fill="${canCol}" stroke="rgba(0,0,0,.25)"/><path d="M12 12 Q20 0 28 12" fill="none" stroke="${canCol}" stroke-width="3"/><rect x="10" y="16" width="20" height="3" fill="rgba(255,255,255,.35)"/></svg>`, "image/svg+xml").documentElement;
+  const seedCount = PLANT_KEYS.reduce((a, k) => a + (S.seeds[k] || 0), 0);
+  const wall = el("div", { class: "room" + (ph === "night" ? " night" : ""), role: "group", "aria-label": "Inside your shed" },
+    walls.includes("lights") ? el("div", { class: "garland", "aria-hidden": "true" }) : null,
+    el("div", { class: "top" }, el("div", { class: "win " + ph, "aria-hidden": "true" })),
+    frames,
+    el("div", { class: "shelf", "aria-label": "Shelf" }, shelfJars.length ? shelfJars : el("span", { class: "s", style: "color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);position:relative", text: "Petal jars and crystals go on this shelf" })),
+    el("div", { class: "floor" },
+      el("div", { class: "tool" }, document.importNode(canSvg, true), CANS[S.can].name.replace(" watering can", " can")),
+      el("div", { class: "tool" }, el("span", { class: "e", text: "🍂" }), `Mulch ×${S.inv.mulch || 0}`),
+      el("div", { class: "tool" }, el("span", { class: "e", text: "🌰" }), `Seeds ×${seedCount}`),
+      el("div", { class: "tool" }, el("span", { class: "e", text: "🪴" }), "Starter shed")));
   let pick = null;
   if (hookPick != null) {
     const cur = walls[hookPick];
@@ -959,14 +1161,14 @@ function ViewShed() {
     return el("div", { class: "card jar" },
       el("span", { class: "big" + (done ? " crystal" : ""), text: p.em }), el("span", { class: "s", text: done ? "Crystallised" : `${Math.min(n, PETALS_PER_CRYSTAL)}/${PETALS_PER_CRYSTAL}` }),
       done ? null : el("div", { class: "fill" }, el("i", { style: `width:${Math.min(100, n / PETALS_PER_CRYSTAL * 100)}%` })),
-      !done && n >= PETALS_PER_CRYSTAL ? el("button", { class: "btn small", text: "Crystallise", onclick: () => { S.petals[k] -= PETALS_PER_CRYSTAL; S.crystals[k] = dayKey(); chime([1047, 1319, 1568, 2093]); modal("💎", `Crystal ${p.name}!`, "It sparkles on your crystal shelf and adds 4 beauty to your garden."); afterAction(); } }) : null);
+      !done && n >= PETALS_PER_CRYSTAL ? el("button", { class: "btn small", text: "Crystallise", onclick: () => { S.petals[k] -= PETALS_PER_CRYSTAL; S.crystals[k] = dayKey(); chime([1047, 1319, 1568, 2093]); modal("💎", `Crystal ${p.name}!`, "It sparkles on your shed shelf and adds 4 beauty to your garden.", null, null, "Beautiful"); afterAction(); } }) : null);
   }));
   const best = Math.max(...S.habits.map(h => h.growth), 0);
   const unlocked = S.stats.bestStage >= 6;
   const seeds = PLANT_KEYS.filter(k => S.seeds[k] > 0);
   return [
     el("h2", { text: "Your shed" }),
-    el("p", { class: "note", text: "Tap a hook to hang a display. Displays add beauty and show your progress." }),
+    el("p", { class: "note", text: "Tap a frame on the wall to hang a display. Displays add beauty and show your progress." }),
     wall, pick,
     el("section", {}, el("h2", { text: "Petal jars" }), el("p", { class: "note", text: `Collect ${PETALS_PER_CRYSTAL} petals of a flower to crystallise it. Petals drop from focus sessions, plants at Bud and up, and the harvest basket.` }), jars),
     el("section", {}, el("h2", { text: "Tools and supplies" }),
@@ -1039,6 +1241,185 @@ function ViewBook() {
   }
   return [el("h2", { text: "Herbarium" }), el("div", { class: "seg" }, tabs.map(([k, n]) => el("button", { "aria-pressed": String(bookTab === k), onclick: () => { bookTab = k; render(); } }, n))), body];
 }
+/* ============ Memories: a calendar of your days, with notes, photos and share cards ============ */
+// Photos are big, so they live in the phone's IndexedDB (not in the backup code). Notes live in S.memories.
+const PHOTOS = (() => {
+  let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => { const r = indexedDB.open("garden-photos", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction("p", mode); const req = fn(t.objectStore("p")); t.oncomplete = () => res(req.result); t.onerror = () => rej(t.error); }); };
+  return { get: k => tx("readonly", s => s.get(k)), put: (k, v) => tx("readwrite", s => s.put(v, k)), del: k => tx("readwrite", s => s.delete(k)) };
+})();
+async function shrinkPhoto(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image(); await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(res, "image/jpeg", .82));
+  } finally { URL.revokeObjectURL(url); }
+}
+let calMonth = null, calSel = null;
+function dayInfo(k) {
+  const water = Math.max(S.days[k] || 0, S.habits.filter(h => h.done[k]).length);
+  return { water, perfect: !!S.perfect[k], focus: S.focusLog.filter(x => x.d === k), bfs: S.bfLog.filter(x => x.d === k),
+    trophies: ACH.filter(a => S.ach[a.id] === k), mem: S.memories[k] || null };
+}
+function memFor(k) { return S.memories[k] || (S.memories[k] = { note: "", photo: false }); }
+function tidyMem(k) { const m = S.memories[k]; if (m && !m.note && !m.photo) delete S.memories[k]; }
+function ViewMemories() {
+  const t = dayKey();
+  if (!calMonth) calMonth = t.slice(0, 7);
+  if (!calSel) calSel = t;
+  const [y, mo] = calMonth.split("-").map(Number), first = new Date(y, mo - 1, 1), dim = new Date(y, mo, 0).getDate();
+  const lead = (first.getDay() + 6) % 7; // Monday first
+  const habitsN = Math.max(1, S.habits.length);
+  const cells = [];
+  for (let i = 0; i < lead; i++) cells.push(el("div", { class: "d pad", "aria-hidden": "true" }));
+  let mWater = 0, mPerfect = 0, mFocus = 0;
+  for (let d = 1; d <= dim; d++) {
+    const k = `${y}-${pad(mo)}-${pad(d)}`, info = dayInfo(k), future = k > t;
+    const ok = info.focus.filter(x => x.ok);
+    if (info.water) mWater++; if (info.perfect) mPerfect++; mFocus += ok.reduce((a, x) => a + x.m, 0);
+    const ratio = info.water / habitsN, lvl = info.perfect || ratio >= 1 ? 3 : ratio >= .5 ? 2 : info.water ? 1 : 0;
+    const icons = [info.mem?.photo && "📷", info.mem?.note && "📝", info.bfs.length && "🦋", ok.length && "⏳", info.trophies.length && "🏆"].filter(Boolean).slice(0, 2).join("");
+    cells.push(el("button", { class: `d${lvl ? " l" + lvl : ""}${info.perfect ? " perfect" : ""}${k === t ? " today" : ""}${k === calSel ? " sel" : ""}`, disabled: future,
+      "aria-label": `${niceDate(fromKey(k))}${info.water ? `, watered ${info.water}` : ""}${info.perfect ? ", perfect day" : ""}${icons ? ", has memories" : ""}`, "aria-pressed": String(k === calSel),
+      onclick: () => { calSel = k; render(); document.getElementById("day-detail")?.scrollIntoView({ behavior: "smooth", block: "start" }); } },
+      el("span", { text: String(d) }), el("span", { class: "ic", text: icons })));
+  }
+  const shift = n => { const d = new Date(y, mo - 1 + n, 1); calMonth = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; render(); };
+  const atNow = calMonth >= t.slice(0, 7);
+  return [
+    el("div", { class: "cal-head" }, el("button", { "aria-label": "Previous month", text: "‹", onclick: () => shift(-1) }),
+      el("h2", { text: first.toLocaleDateString("en-AU", { month: "long", year: "numeric" }) }),
+      el("button", { "aria-label": "Next month", text: "›", disabled: atNow, onclick: () => shift(1) })),
+    el("p", { class: "note", text: `${mWater} ${mWater === 1 ? "day" : "days"} watered · ${mPerfect} perfect · ${Math.floor(mFocus / 60)}h ${mFocus % 60}m focus this month` }),
+    el("div", { class: "cal" }, ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(w => el("div", { class: "wd", text: w })), cells),
+    el("div", { class: "legend" }, el("span", { text: "Greener = more watered" }), el("span", { text: "Gold ring = perfect day" }), el("span", { text: "📷 📝 🦋 ⏳ 🏆" })),
+    DayDetail(calSel),
+  ];
+}
+function DayDetail(k) {
+  const info = dayInfo(k), t = dayKey(), age = daysBetween(S.created, k) + 1;
+  const ok = info.focus.filter(x => x.ok), dried = info.focus.length - ok.length, mins = ok.reduce((a, x) => a + x.m, 0);
+  const items = [];
+  if (info.water) items.push(["💧", k === t ? `Watered ${info.water} of ${S.habits.length} plants` : `Watered ${info.water} ${info.water === 1 ? "plant" : "plants"}`]);
+  if (info.perfect) items.push(["🌟", "Perfect day: every plant watered"]);
+  if (ok.length) items.push(["⏳", `${mins} min of focus · ${ok.map(x => PLANTS[x.f]?.em || "🌼").join(" ")} pressed`]);
+  if (dried) items.push(["🥀", `${dried} focus ${dried === 1 ? "flower" : "flowers"} dried out (you tried, and that counts)`]);
+  info.bfs.forEach(b => { const sp = SPECIES.find(s => s.key === b.sp); if (sp) items.push(["🦋", `${sp.name} visited`]); });
+  info.trophies.forEach(a => items.push(["🏆", `Trophy: ${a.name}${a.title ? ` (title: ${a.title})` : ""}`]));
+  if (S.mulched[k]) items.push(["🍂", "Rest day (mulched)"]);
+  if (!items.length) items.push(["🌙", k === t ? "Nothing yet today. Water a plant to start." : "A quiet day."]);
+  const m = info.mem;
+  const file = el("input", { type: "file", accept: "image/*", hidden: true, onchange: async e => {
+    const f = e.target.files?.[0]; if (!f) return;
+    try { const blob = await shrinkPhoto(f); await PHOTOS.put(k, blob); memFor(k).photo = true; save(); render(); toast("Photo saved to this day."); }
+    catch { toast("Couldn't save that photo. Try another one."); }
+  } });
+  const img = m?.photo ? el("img", { class: "photo", alt: `Your photo from ${niceDate(fromKey(k))}` }) : null;
+  if (img) PHOTOS.get(k).then(b => { if (b) img.src = URL.createObjectURL(b); }).catch(() => {});
+  return el("section", { class: "card", id: "day-detail" },
+    el("h3", { text: fromKey(k).toLocaleDateString("en-AU", { weekday: "long", day: "numeric", month: "long" }) }),
+    age >= 1 ? el("span", { class: "s", text: `Day ${age} of your garden` }) : null,
+    el("ul", { class: "day-list" }, items.map(([e, txt]) => el("li", {}, el("span", { text: e }), el("span", { text: txt })))),
+    el("label", { class: "lbl", for: "memo", text: "Your memory" }),
+    el("textarea", { class: "memo", id: "memo", maxlength: "600", placeholder: "What happened today? A win, a feeling, something you're proud of…", oninput: e => { memFor(k).note = e.target.value; tidyMem(k); save(); } }, m?.note || ""),
+    img, file,
+    el("div", { class: "row" },
+      el("button", { class: "btn ghost small", text: m?.photo ? "📷 Change photo" : "📷 Add a photo", onclick: () => file.click() }),
+      m?.photo ? el("button", { class: "btn ghost small", text: "Remove photo", onclick: async () => { try { await PHOTOS.del(k); } catch {} memFor(k).photo = false; tidyMem(k); save(); render(); } }) : null,
+      el("span", { class: "grow" }),
+      el("button", { class: "btn small", text: "Share this day", onclick: () => shareDay(k) })),
+    m?.photo ? el("p", { class: "note", text: "Photos stay on this phone only. They aren't in your backup code." }) : null);
+}
+// Share card: a picture of the day you can post anywhere (Instagram, Messenger, group chats).
+async function shareDay(k) {
+  toast("Making your share card…");
+  try { await document.fonts?.ready; } catch {}
+  const info = dayInfo(k), W = 1080, H = 1350, c = document.createElement("canvas"); c.width = W; c.height = H;
+  const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#ffd9c7"); g.addColorStop(.55, "#f7e3f2"); g.addColorStop(1, "#e6f2dc"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#a9d39a"; x.beginPath(); x.ellipse(W / 2, H + 120, W * .9, 300, 0, 0, Math.PI * 2); x.fill();
+  const age = daysBetween(S.created, k) + 1;
+  x.textAlign = "center"; x.fillStyle = "#2f2a3a"; x.font = "700 78px Fredoka, Nunito, sans-serif";
+  x.fillText(age >= 1 ? `Day ${age} in my garden` : "My garden", W / 2, 130);
+  x.fillStyle = "#776c84"; x.font = "800 36px Nunito, sans-serif";
+  const title = S.title && ACH_BY[S.title] ? ` · ${ACH_BY[S.title].title}` : "";
+  x.fillText(`${S.name || "Gardener"}${title} · ${fromKey(k).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric" })}`, W / 2, 190);
+  let top = 240;
+  let blob = null; if (info.mem?.photo) { try { blob = await PHOTOS.get(k); } catch {} }
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  if (blob) {
+    const img = new Image(), u = URL.createObjectURL(blob); await new Promise(r => { img.onload = r; img.onerror = r; img.src = u; });
+    const bw = 900, bh = 600, s = Math.max(bw / img.naturalWidth, bh / img.naturalHeight), sw = bw / s, sh = bh / s;
+    x.save(); rr((W - bw) / 2, top, bw, bh, 40); x.clip(); x.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, (W - bw) / 2, top, bw, bh); x.restore(); URL.revokeObjectURL(u);
+    top += bh + 60;
+  } else {
+    const ems = S.habits.map(h => { const st = stageOf(h.growth); return st <= 2 ? "🌱" : st === 3 ? "🌿" : PLANTS[h.plant].em; });
+    x.font = "150px serif"; const per = Math.min(ems.length, 5);
+    ems.forEach((e, i) => { const row = Math.floor(i / per), col = i % per, n = Math.min(per, ems.length - row * per); x.fillText(e, W / 2 + (col - (n - 1) / 2) * 180, top + 170 + row * 190); });
+    top += 170 + Math.ceil(ems.length / per) * 190;
+  }
+  const ok = info.focus.filter(f => f.ok), mins = ok.reduce((a, f) => a + f.m, 0);
+  const lines = [];
+  if (info.water) lines.push(`💧 Watered ${info.water} ${info.water === 1 ? "plant" : "plants"}`);
+  if (info.perfect) lines.push("🌟 Perfect day");
+  if (mins) lines.push(`⏳ ${mins} minutes locked in`);
+  info.bfs.forEach(b => { const sp = SPECIES.find(s => s.key === b.sp); if (sp) lines.push(`🦋 A ${sp.name} visited`); });
+  info.trophies.slice(0, 2).forEach(a => lines.push(`🏆 ${a.name}`));
+  lines.push(`⭐ Level ${levelInfo(S.xp).level}`);
+  x.fillStyle = "#2f2a3a"; x.font = "800 46px Nunito, sans-serif";
+  lines.slice(0, 6).forEach((l, i) => x.fillText(l, W / 2, top + i * 66)); top += Math.min(lines.length, 6) * 66 + 20;
+  const note = (info.mem?.note || "").trim();
+  if (note && top < H - 220) {
+    x.font = "italic 600 38px Nunito, sans-serif"; x.fillStyle = "#5b5068";
+    const words = note.split(/\s+/); let line = "", out = [];
+    for (const w of words) { const tst = line ? line + " " + w : w; if (x.measureText(tst).width > 900) { out.push(line); line = w; } else line = tst; } if (line) out.push(line);
+    const fit = Math.max(1, Math.floor((H - 160 - top) / 50)); if (out.length > fit) { out = out.slice(0, fit); out[fit - 1] += "…"; }
+    out.forEach((l, i) => x.fillText((i === 0 ? "“" : "") + l + (i === out.length - 1 ? "”" : ""), W / 2, top + i * 50));
+  }
+  x.fillStyle = "#2f5a43"; x.font = "800 34px Nunito, sans-serif"; x.fillText("🌱 Garden · Don't chase butterflies. Build a garden.", W / 2, H - 60);
+  const png = await new Promise(r => c.toBlob(r, "image/png"));
+  if (!png) { toast("Couldn't make the card on this phone."); return; }
+  const fileObj = new File([png], `garden-${k}.png`, { type: "image/png" }), url = URL.createObjectURL(png);
+  const canShare = !!navigator.canShare?.({ files: [fileObj] });
+  modal("📤", "Your share card", canShare ? "Tap Share to post it, or press and hold the picture to save it." : "Press and hold the picture to save or share it.",
+    el("div", {}, el("img", { class: "sharecard", src: url, alt: "Share card for this day" }),
+      canShare ? el("button", { class: "btn wide", style: "margin-top:10px", text: "Share", onclick: () => navigator.share({ files: [fileObj], title: "My Garden" }).catch(() => {}) }) : null),
+    null, "Done");
+}
+
+/* ============ Tutorial (first launch, and from Settings) ============ */
+const TUT = [
+  ["🌱", "Welcome to Garden", "Don't chase butterflies. Build a garden. Even if no butterfly comes, you still have a beautiful garden.", "name"],
+  ["💧", "Habits are plants", "Every habit you keep is a plant. When you do it, tap it on the Garden tab to water it. Each watering earns XP to level up and gold to spend.", "path"],
+  ["🥀", "Missed a day? It's okay", "A plant you skip wilts and loses a day of growth, but it never dies. One drink brings it back. On a low-energy day, use mulch (once a week) so nothing wilts. Water everything for a Perfect day bonus, and on 5 days in a week for a free seed packet."],
+  ["⏳", "Lock in with Focus", "Pick 15 to 60 minutes and plant a focus flower. Stay in Garden and it grows. Leave for more than 10 seconds and it dries out. Finished flowers are pressed into your Herbarium and drop petals."],
+  ["🛖", "Make it yours", "Gold buys seeds, pots, decorations and wall displays. Flowers can't be bought: you grow them. Hang displays in your Shed and turn 30 petals into a glowing crystal. Tap Arrange on the Garden tab to move things around."],
+  ["🦋", "Butterflies, trophies, memories", "The more beautiful your garden, the more likely a butterfly visits. Trophies unlock titles that show under your name. The Memories tab keeps every day: add a note or photo and share it. Copy your backup code from Settings (⚙️) now and then."],
+];
+function tutorial(step = 0) {
+  document.querySelector(".modal")?.remove();
+  const [em, title, body, extra] = TUT[step], last = step === TUT.length - 1;
+  const finish = () => { m.remove(); S.tutSeen = true; save(); render(); };
+  const go = n => { m.remove(); tutorial(n); };
+  let ex = null;
+  if (extra === "name") ex = el("div", { style: "display:flex;flex-direction:column;gap:6px;text-align:left" }, el("label", { class: "lbl", for: "tut-name", text: "What should we call you?" }),
+    el("input", { type: "text", id: "tut-name", maxlength: "24", placeholder: "Your name", value: S.name, oninput: e => { S.name = e.target.value.trim(); save(); render(); } }));
+  if (extra === "path") ex = el("div", { class: "path", "aria-label": "Growth stages" }, [["🌱", "Sprout", "day 1"], ["🌿", "Young", "day 7"], ["🌷", "Bud", "day 14"], ["🌺", "Bloom", "day 30"], ["🌻", "Full bloom", "day 66"]].map(([e, n, d]) => el("div", {}, el("b", { text: e }), n, el("span", { text: d }))));
+  const box = el("div", { class: "box tut" },
+    el("div", { class: "dots", "aria-label": `Step ${step + 1} of ${TUT.length}` }, TUT.map((_, i) => el("i", { class: i === step ? "on" : "" }))),
+    el("div", { class: "em", text: em }), el("h3", { text: title }), el("p", { text: body }), ex,
+    el("button", { class: "btn wide", text: last ? "Start growing 🌱" : "Next", onclick: () => last ? finish() : go(step + 1) }),
+    el("div", { class: "row", style: "justify-content:space-between" },
+      step > 0 ? el("button", { class: "btn ghost small", text: "Back", onclick: () => go(step - 1) }) : el("span"),
+      !last ? el("button", { class: "btn ghost small", text: "Skip", onclick: finish }) : el("span")));
+  const m = el("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Tutorial" }, box);
+  document.body.append(m); (box.querySelector("#tut-name") || box.querySelector(".btn.wide")).focus();
+}
+
 function ViewSettings() {
   const seedsAvail = PLANT_KEYS.filter(k => S.seeds[k] > 0);
   const rows = S.habits.map(h => el("div", { class: "row" },
@@ -1072,7 +1453,8 @@ function ViewSettings() {
       confirmKey === "restore" ? el("div", { class: "row" }, el("button", { class: "btn", text: "Yes, replace my garden", onclick: restoreBackup }), el("button", { class: "btn ghost", text: "Cancel", onclick: () => { confirmKey = null; render(); } }))
         : el("button", { class: "btn ghost", text: "Restore from code", onclick: () => { confirmKey = "restore"; const v = document.getElementById("restore-code").value; render(); document.getElementById("restore-code").value = v; } })),
     el("section", { class: "card" }, el("h3", { text: "How it works" }),
-      el("p", { class: "note", text: "Tap a habit to water its plant: you earn XP (levels) and gold (shop). Growth: Sprout day 1, Seedling 3, Young plant 7, Bud 14, Bloom 30, Full bloom 66. Bigger plants pay more. Miss a day and the plant wilts and loses 1 growth; it never dies. Water everything for a Perfect day bonus. Water on 5 days in a week for a seed packet. Your first watering each day rolls for a butterfly: the more beautiful your garden, the better the chance." })),
+      el("p", { class: "note", text: "Tap a habit to water its plant: you earn XP (levels) and gold (shop). Growth: Sprout day 1, Seedling 3, Young plant 7, Bud 14, Bloom 30, Full bloom 66. Bigger plants pay more. Miss a day and the plant wilts and loses 1 growth; it never dies. Water everything for a Perfect day bonus. Water on 5 days in a week for a seed packet. Your first watering each day rolls for a butterfly: the more beautiful your garden, the better the chance." }),
+      el("button", { class: "btn ghost", text: "Replay tutorial", onclick: () => { settingsOpen = false; render(); tutorial(); } })),
   ];
 }
 function copyBackup() {
@@ -1090,7 +1472,7 @@ function restoreBackup() {
   } catch { confirmKey = null; render(); toast("That code didn't work. Check you copied all of it."); }
 }
 
-const NAV = [["garden", "🌿", "Garden"], ["focus", "⏳", "Focus"], ["shed", "🛖", "Shed"], ["shop", "🛍️", "Shop"], ["book", "📖", "Herbarium"]];
+const NAV = [["garden", "🌿", "Garden"], ["focus", "⏳", "Focus"], ["memories", "📅", "Memories"], ["shed", "🛖", "Shed"], ["shop", "🛍️", "Shop"], ["book", "📖", "Herbarium"]];
 function render() {
   if (!S) return;
   const li = levelInfo(S.xp);
@@ -1100,7 +1482,7 @@ function render() {
   document.getElementById("xptxt").textContent = `${li.into} / ${li.need} XP`;
   document.getElementById("who-name").textContent = S.name || "Gardener";
   document.getElementById("who-title").textContent = S.title && ACH_BY[S.title] ? ACH_BY[S.title].title : "Tap Herbarium → Titles to show a title";
-  const views = { garden: ViewGarden, focus: ViewFocus, shed: ViewShed, shop: ViewShop, book: ViewBook };
+  const views = { garden: ViewGarden, focus: ViewFocus, memories: ViewMemories, shed: ViewShed, shop: ViewShop, book: ViewBook };
   const v = settingsOpen ? ViewSettings : views[view];
   document.getElementById("app").replaceChildren(...[].concat(v()).flat(Infinity).filter(Boolean));
   document.getElementById("nav").replaceChildren(...NAV.map(([k, em, label]) =>
@@ -1119,17 +1501,16 @@ function welcomeBack(awayMs) {
   if (thirsty) items.push(`🥀 ${thirsty} thirsty ${thirsty === 1 ? "plant needs" : "plants need"} you. A drink brings ${thirsty === 1 ? "it" : "them"} back`);
   const wk = weekWatered(); if (!S.packets[weekKey()]) items.push(`🎁 ${wk}/5 days toward this week's seed packet`);
   items.push(`🦋 ${Math.round(butterflyChance(beauty()) * 100)}% butterfly chance on your first watering`);
-  modal("🌤️", `Welcome back${S.name ? ", " + S.name : ""}!`, `You were away ${hrs >= 24 ? Math.floor(hrs / 24) + " days" : hrs + " hours"}. Your garden kept growing.`, el("ul", {}, items.map(i => el("li", { text: i }))));
+  modal("🌤️", `Welcome back${S.name ? ", " + S.name : ""}!`, `You were away ${hrs >= 24 ? Math.floor(hrs / 24) + " days" : hrs + " hours"}. Your garden kept growing.`, el("ul", {}, items.map(i => el("li", { text: i }))), null, "Let's garden");
 }
 
 /* ============ Start ============ */
-S = load(); const firstRun = !S;
-S = fill(S || newState());
+S = fill(load() || newState());
 settle();
 if (S.focus.active) { view = "focus"; focusCheck(); if (S.focus.active) { keepAwake(); runTick(); } }
 const away = Date.now() - (S.lastOpen || Date.now());
 S.lastOpen = Date.now(); checkAchievements(); save(); render();
-if (firstRun) modal("🌱", "Welcome to Garden", "Each habit is a plant. Water it by doing the habit, and watch it grow from seed to full bloom over 66 days. Don't chase butterflies. Build a garden.");
+if (!S.tutSeen && !S.focus.active) tutorial();
 else if (!S.focus.active) welcomeBack(away);
 try { navigator.storage?.persist?.(); } catch {}
 let lastDay = dayKey();
