@@ -1,0 +1,1147 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Garden</title>
+<meta name="description" content="Grow a garden by keeping your habits.">
+<meta name="theme-color" content="#ffd9c7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d2347" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Garden">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: one phone column. Sky header (name, title, level, gold), then the current tab. Bottom tab bar. */
+:root {
+  --sky-top: #ffd9c7; --sky-bottom: #f7e3f2;
+  --bg: #f6f1f7; --card: #ffffff; --ink: #2f2a3a; --muted: #776c84; --line: #e7deea;
+  --grass: #a9d39a; --grass-2: #9bc98c; --soil: #b88c6a; --wood: #c99a6b; --wood-2: #b8875a;
+  --accent: #d95a90; --accent-ink: #ffffff;
+  --gold: #d99a14; --xp: #6f5fe8; --good: #3a9655; --warn: #c07a22;
+  --common: #776c84; --uncommon: #3a9655; --rare: #6f5fe8; --epic: #c2459c; --legendary: #d99a14;
+  --shadow: 0 6px 18px rgba(80, 50, 90, .10);
+  --display: "Fredoka", "Nunito", system-ui, sans-serif;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --sky-top: #1d2347; --sky-bottom: #2b2350;
+  --bg: #15161f; --card: #1f2130; --ink: #efeaf6; --muted: #a59db7; --line: #30324a;
+  --grass: #2f5a43; --grass-2: #2a523d; --soil: #6b4f3c; --wood: #5c4433; --wood-2: #4f3a2c;
+  --accent: #f08bb6; --accent-ink: #1b1424;
+  --gold: #f2c14e; --xp: #a69cff; --good: #6fd08b; --warn: #f0b25a;
+  --common: #a59db7; --uncommon: #6fd08b; --rare: #a69cff; --epic: #f08bd6; --legendary: #f2c14e;
+  --shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+} }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 520px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 16px calc(92px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 16px; }
+section { display: flex; flex-direction: column; gap: 10px; }
+
+/* Header */
+.sky { padding-top: calc(env(safe-area-inset-top, 0px) + 14px); padding-bottom: 16px; background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom)); border-radius: 0 0 26px 26px; }
+.sky-in { max-width: 520px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 10px; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.who { min-width: 0; }
+.who .nm { font-family: var(--display); font-weight: 700; font-size: 21px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.who .ttl { font-size: 12.5px; font-weight: 800; color: var(--accent); letter-spacing: .3px; }
+.right { display: flex; gap: 8px; align-items: center; }
+.pill { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border-radius: 999px; padding: 6px 12px; font-weight: 800; font-variant-numeric: tabular-nums; box-shadow: var(--shadow); border: 0; }
+.coin { display: inline-block; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe9a6, var(--gold) 60%); border: 1.5px solid color-mix(in srgb, var(--gold) 70%, #000); flex: none; }
+.gear { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; }
+.level-row { display: flex; align-items: center; gap: 10px; }
+.lvl { font-family: var(--display); font-weight: 700; font-size: 15px; background: var(--xp); color: #fff; border-radius: 12px; padding: 5px 10px; white-space: nowrap; }
+.bar { flex: 1; height: 12px; background: color-mix(in srgb, var(--card) 70%, transparent); border-radius: 999px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--xp); border-radius: 999px; transition: width .5s ease; }
+.xp-txt { font-size: 12px; color: var(--muted); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Type + common bits */
+h2 { font-family: var(--display); font-weight: 600; font-size: 19px; margin: 0; text-wrap: balance; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 16px; margin: 0; }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.note { font-size: 13.5px; color: var(--muted); font-weight: 600; margin: 0; line-height: 1.45; }
+.btn { border: 0; border-radius: 12px; padding: 9px 14px; font-weight: 800; background: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; border: 1.5px solid var(--line); color: var(--ink); }
+.btn.small { padding: 6px 10px; font-size: 13px; }
+.btn.wide { width: 100%; padding: 13px; font-size: 16px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.card { background: var(--card); border-radius: 16px; padding: 12px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.big { font-size: 36px; line-height: 1.1; }
+.t { font-weight: 800; }
+.s { font-size: 12.5px; color: var(--muted); font-weight: 700; }
+.rar { font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+.rar.common { color: var(--common); } .rar.uncommon { color: var(--uncommon); } .rar.rare { color: var(--rare); } .rar.epic { color: var(--epic); } .rar.legendary { color: var(--legendary); }
+.locked .big { filter: grayscale(1) brightness(.5); opacity: .5; }
+.seg { display: flex; gap: 4px; background: var(--card); border-radius: 12px; padding: 4px; box-shadow: var(--shadow); overflow-x: auto; }
+.seg button { flex: 1; border: 0; background: none; border-radius: 9px; padding: 8px 6px; font-weight: 800; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+input[type="text"], input[type="number"], select, textarea { font: inherit; font-weight: 700; color: var(--ink); background: var(--card); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+textarea { width: 100%; min-height: 80px; font-size: 12px; font-family: ui-monospace, monospace; }
+.row { display: flex; gap: 8px; align-items: center; }
+.row > .grow { flex: 1; min-width: 0; }
+label.lbl { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .5px; text-transform: uppercase; }
+
+/* Quote signpost */
+.sign { position: relative; background: color-mix(in srgb, var(--soil) 22%, var(--card)); border: 2px solid color-mix(in srgb, var(--soil) 55%, transparent); border-radius: 14px; padding: 14px 18px 12px; }
+.sign::before, .sign::after { content: ""; position: absolute; top: 10px; width: 7px; height: 7px; border-radius: 50%; background: color-mix(in srgb, var(--soil) 70%, var(--ink)); opacity: .5; }
+.sign::before { left: 8px; } .sign::after { right: 8px; }
+.sign q { display: block; quotes: none; font-family: var(--display); font-weight: 500; font-size: 17px; line-height: 1.35; text-wrap: balance; }
+.sign q b { color: var(--accent); font-weight: 700; }
+.sign small { display: block; margin-top: 6px; color: var(--muted); font-size: 12px; font-weight: 700; }
+
+/* Basket */
+.basket { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--card); border: 0; border-radius: 16px; padding: 10px 14px; box-shadow: var(--shadow); }
+.basket .em { font-size: 30px; }
+.basket .bar { height: 8px; background: var(--line); margin-top: 5px; }
+.basket .bar > i { background: var(--gold); }
+
+/* Garden plot */
+.plot { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 8px; background: color-mix(in srgb, var(--soil) 75%, var(--grass)); border-radius: 18px; box-shadow: var(--shadow); }
+.tile { position: relative; aspect-ratio: 1; max-width: 100%; border: 0; border-radius: 8px; padding: 0; display: grid; place-items: center; font-size: clamp(20px, 7.4vw, 38px); line-height: 1; overflow: visible; }
+.tile:nth-child(odd) { background: var(--grass); } .tile:nth-child(even) { background: var(--grass-2); }
+.tile.free.placing { outline: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent); outline-offset: -4px; }
+.tile.sel { outline: 3px solid var(--accent); outline-offset: -3px; }
+.tile .potring { position: absolute; left: 12%; right: 12%; bottom: 6%; height: 30%; border-radius: 4px 4px 10px 10px; opacity: .95; }
+.tile > span { position: relative; }
+.seedmound { display: inline-block; width: .4em; height: .3em; border-radius: 50% 50% 40% 40%; background: var(--soil); box-shadow: inset 0 -3px 0 rgba(0,0,0,.15); }
+.g1 { font-size: .55em; } .g2 { font-size: .75em; } .g3 { font-size: .85em; } .g4 { font-size: .72em; filter: saturate(.55); } .g5 { font-size: .95em; } .g6 { font-size: 1.08em; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--gold) 70%, transparent)); }
+.wilt { filter: grayscale(.85) brightness(.9) !important; transform: rotate(-14deg) translateY(8%); }
+.tile .badge { position: absolute; right: 2px; top: 1px; font-size: 11px; }
+.fly { position: absolute; pointer-events: none; font-size: clamp(18px, 6vw, 30px); animation: flutter 2.6s ease-in-out infinite; z-index: 3; }
+@keyframes flutter { 0%,100% { transform: translate(0,0) rotate(-8deg) scaleX(1); } 25% { transform: translate(6px,-8px) rotate(6deg) scaleX(.7); } 50% { transform: translate(-4px,-14px) rotate(-4deg) scaleX(1); } 75% { transform: translate(-8px,-4px) rotate(8deg) scaleX(.75); } }
+.bar-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.bar-box .what { flex: 1; min-width: 140px; font-weight: 700; }
+.bar-box .what small { display: block; color: var(--muted); font-weight: 600; }
+.picker { display: flex; gap: 6px; flex-wrap: wrap; width: 100%; }
+.picker button { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 9px; font-weight: 800; font-size: 13px; }
+.storage { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 13px; color: var(--muted); font-weight: 700; }
+.storage button { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 5px 9px; font-size: 15px; }
+
+/* Habit rows */
+.habits { display: flex; flex-direction: column; gap: 10px; }
+.habit { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; text-align: left; width: 100%; background: var(--card); border: 2px solid transparent; border-radius: 16px; padding: 10px 12px; box-shadow: var(--shadow); transition: transform .12s ease, border-color .2s; }
+.habit:active { transform: scale(.98); }
+.habit .ico { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; font-size: 36px; background: color-mix(in srgb, var(--grass) 45%, var(--card)); }
+.habit .hn { font-weight: 800; font-size: 16px; }
+.habit .meta { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.habit .meta.thirsty { color: var(--warn); }
+.grow-bar { height: 6px; border-radius: 999px; background: var(--line); margin-top: 6px; overflow: hidden; }
+.grow-bar i { display: block; height: 100%; background: var(--good); border-radius: 999px; }
+.habit .rw { text-align: right; font-size: 12.5px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.rw .x { color: var(--xp); } .rw .g { color: var(--gold); }
+.habit.done { border-color: var(--good); background: color-mix(in srgb, var(--good) 10%, var(--card)); }
+.habit.done .rw { color: var(--good); font-size: 22px; }
+.dayline { font-size: 13px; color: var(--muted); font-weight: 700; }
+
+/* Goal */
+.goal .eta { font-family: var(--display); font-size: 22px; font-weight: 600; }
+.goal p { margin: 0; color: var(--muted); font-size: 13.5px; font-weight: 600; }
+.miles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+.mile { text-align: center; font-size: 11.5px; font-weight: 800; color: var(--muted); padding: 6px 2px; border-radius: 10px; background: var(--bg); }
+.mile.on { background: color-mix(in srgb, var(--good) 18%, var(--card)); color: var(--good); }
+.mile b { display: block; font-size: 16px; }
+
+/* Focus */
+.focus-stage { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 22px 16px; border-radius: 22px; background: linear-gradient(180deg, color-mix(in srgb, var(--sky-top) 80%, var(--card)), color-mix(in srgb, var(--grass) 55%, var(--card))); box-shadow: var(--shadow); text-align: center; }
+.focus-stage.running { animation: daylight 60s linear infinite alternate; }
+@keyframes daylight { to { filter: hue-rotate(-18deg) saturate(1.15); } }
+.pot { position: relative; width: 150px; height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.pot .plant { font-size: 84px; line-height: 1; transition: font-size .8s ease; }
+.pot .vase { width: 110px; height: 64px; background: linear-gradient(180deg, #d0835a, #a85f3b); border-radius: 6px 6px 22px 22px; box-shadow: inset 0 6px 0 rgba(255,255,255,.18); }
+.timer { font-family: var(--display); font-size: 52px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+.opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; }
+.opt { border: 2px solid var(--line); background: var(--card); border-radius: 14px; padding: 10px 4px; font-weight: 800; }
+.opt[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.opt small { display: block; font-size: 11px; color: var(--muted); }
+
+/* Shed */
+.wall { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 14px; border-radius: 18px; background: repeating-linear-gradient(90deg, var(--wood) 0 38px, var(--wood-2) 38px 40px); box-shadow: var(--shadow), inset 0 -10px 0 rgba(0,0,0,.12); }
+.hook { aspect-ratio: 1; border-radius: 12px; border: 2px dashed color-mix(in srgb, #fff 55%, transparent); background: color-mix(in srgb, #000 8%, transparent); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px; font-size: 11px; font-weight: 800; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.4); }
+.hook.full { border-style: solid; background: color-mix(in srgb, var(--card) 88%, transparent); color: var(--ink); text-shadow: none; }
+.hook .big { font-size: 30px; }
+.jar { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.jar .fill { width: 100%; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.jar .fill i { display: block; height: 100%; background: var(--epic); }
+.crystal { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--rare) 80%, transparent)) saturate(1.4) hue-rotate(180deg); }
+
+/* Achievements */
+.ach { display: grid; grid-template-columns: 44px 1fr auto; gap: 10px; align-items: center; background: var(--card); border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow); }
+.ach .em { font-size: 28px; text-align: center; }
+.ach.off { opacity: .55; } .ach.off .em { filter: grayscale(1); }
+.ach .pr { font-size: 12px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.ach .tt { font-size: 11.5px; font-weight: 800; color: var(--accent); }
+
+/* Bottom nav */
+nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: color-mix(in srgb, var(--card) 94%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(6px, env(safe-area-inset-left, 0px)); padding-right: max(6px, env(safe-area-inset-right, 0px)); }
+nav .in { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); }
+nav button { border: 0; background: none; padding: 8px 0 9px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: 11px; font-weight: 800; color: var(--muted); }
+nav button span { font-size: 21px; }
+nav button[aria-current="page"] { color: var(--accent); }
+
+/* Floating rewards, toasts, modal */
+.float { position: fixed; z-index: 40; pointer-events: none; font-weight: 800; font-family: var(--display); font-size: 18px; animation: rise 1.1s ease-out forwards; text-shadow: 0 1px 0 var(--card); }
+@keyframes rise { from { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(-50%, -70px) scale(1.15); } }
+.toasts { position: fixed; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 41; display: flex; flex-direction: column; gap: 6px; width: min(92vw, 420px); pointer-events: none; }
+.toast { background: var(--ink); color: var(--bg); font-weight: 800; border-radius: 14px; padding: 10px 16px; text-align: center; box-shadow: var(--shadow); animation: pop .25s ease-out; }
+@keyframes pop { from { transform: translateY(10px); opacity: 0; } }
+.modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(20, 14, 30, .55); padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+.modal .box { background: var(--card); border-radius: 22px; padding: 22px; max-width: 360px; width: 100%; text-align: center; display: flex; flex-direction: column; gap: 10px; animation: pop2 .35s cubic-bezier(.2,1.4,.5,1); max-height: 85vh; overflow: auto; }
+@keyframes pop2 { from { transform: scale(.7); opacity: 0; } }
+.modal .em { font-size: 64px; line-height: 1; }
+.modal h3 { font-size: 23px; }
+.modal p { margin: 0; color: var(--muted); font-weight: 600; }
+.modal ul { text-align: left; margin: 0; padding-left: 18px; color: var(--ink); font-weight: 700; display: flex; flex-direction: column; gap: 4px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="sky">
+  <div class="sky-in">
+    <div class="top-row">
+      <div class="who"><div class="nm" id="who-name">Gardener</div><div class="ttl" id="who-title"></div></div>
+      <div class="right">
+        <span class="pill" aria-label="Gold"><span class="coin"></span><span id="gold">0</span></span>
+        <button class="pill gear" id="gear" aria-label="Settings">⚙️</button>
+      </div>
+    </div>
+    <div class="level-row">
+      <span class="lvl" id="lvl">Lv 1</span>
+      <div class="bar" aria-hidden="true"><i id="xpbar" style="width:0%"></i></div>
+      <span class="xp-txt" id="xptxt">0 / 100 XP</span>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<nav aria-label="Sections"><div class="in" id="nav"></div></nav>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============ Quotes: same list and same daily order as the desktop Habit Widget ============ */
+const AH = "James Clear · Atomic Habits";
+const QUOTES = [
+  ["Every action you take is a *vote* for the type of person you wish to become.", AH],
+  ["You do not rise to the level of your goals. You fall to the level of your *systems*.", AH],
+  ["Habits are the *compound interest* of self-improvement.", AH],
+  ["Success is the product of *daily habits*, not once-in-a-lifetime transformations.", AH],
+  ["Missing once is an accident. Missing twice is the start of a *new habit*.", AH],
+  ["All big things come from *small beginnings*.", AH],
+  ["Focus not on what you want to achieve, but on *who you wish to become*.", AH],
+  ["When you start a new habit, it should take *less than two minutes* to do.", AH],
+  ["Fall in love with the *process* rather than the product.", AH],
+  ["The most effective form of motivation is *progress*.", AH],
+  ["Be the *designer* of your world and not merely the consumer of it.", AH],
+  ["We are what we repeatedly do. Excellence, then, is not an act, but a *habit*.", "Will Durant"],
+  ["How we spend our days is, of course, how we spend our *lives*.", "Annie Dillard"],
+  ["Motivation is what gets you started. *Habit* is what keeps you going.", "Jim Ryun"],
+  ["Start where you are. Use what you have. *Do what you can*.", "Arthur Ashe"],
+  ["Waste no more time arguing about what a good man should be. *Be one*.", "Marcus Aurelius"],
+  ["First say to yourself what you would be; and then *do what you have to do*.", "Epictetus"],
+  ["The journey of a thousand miles begins with *one step*.", "Lao Tzu"],
+  ["Well done is better than *well said*.", "Benjamin Franklin"],
+  ["Hard work beats talent when talent doesn't *work hard*.", "Tim Notke"],
+  ["Bird by bird, buddy. Just take it *bird by bird*.", "Anne Lamott"],
+  ["Tell me, what is it you plan to do with your one wild and *precious life*?", "Mary Oliver"],
+  ["Professionals stick to the schedule; amateurs let *life* get in the way.", AH],
+  ["Goals are good for setting a direction, but *systems* are best for making progress.", AH],
+  ["You should be far more concerned with your current *trajectory* than with your current results.", AH],
+  ["Your outcomes are a lagging measure of your *habits*.", AH],
+  ["Habits do not restrict freedom. They *create* it.", AH],
+  ["Small habits don't add up. They *compound*.", AH],
+  ["A habit must be *established* before it can be improved.", AH],
+  ["Time magnifies the margin between success and *failure*.", AH],
+  ["Environment is the invisible hand that *shapes* human behaviour.", AH],
+  ["What is rewarded is *repeated*. What is punished is avoided.", AH],
+  ["Habits are not a finish line to be crossed. They are a *lifestyle* to be lived.", AH],
+  ["Decide the type of person you want to be. Prove it to yourself with *small wins*.", AH],
+  ["The greatest threat to success is not failure but *boredom*.", AH],
+  ["Do the best you can until you know better. Then when you know better, *do better*.", "Maya Angelou"],
+  ["A year from now you may wish you had started *today*.", "Karen Lamb"],
+  ["Drop by drop is the water pot *filled*.", "The Buddha · Dhammapada"],
+  ["The chains of habit are too weak to be felt until they are too *strong* to be broken.", "Samuel Johnson"],
+  ["Habit is a cable; we weave a thread of it each day, and at last we cannot *break* it.", "Horace Mann"],
+  ["The secret of your success is found in your *daily routine*.", "John C. Maxwell"],
+  ["Small disciplines repeated with consistency every day lead to *great* achievements.", "John C. Maxwell"],
+  ["Small deeds done are better than great deeds *planned*.", "Peter Marshall"],
+  ["Don't watch the clock; do what it does. *Keep going*.", "Sam Levenson"],
+  ["He who has a why to live can bear almost *any how*.", "Friedrich Nietzsche"],
+  ["No man is free who is not master of *himself*.", "Epictetus"],
+  ["It is not that we have a short time to live, but that we *waste* a lot of it.", "Seneca"],
+  ["While we are postponing, life *speeds* by.", "Seneca"],
+  ["What stands in the way becomes *the way*.", "Marcus Aurelius"],
+  ["Very little is needed to make a *happy* life.", "Marcus Aurelius"],
+  ["I am not a product of my circumstances. I am a product of my *decisions*.", "Stephen Covey"],
+  ["Amateurs sit and wait for inspiration; the rest of us just get up and go to *work*.", "Stephen King"],
+  ["Either you run the day or the day *runs you*.", "Jim Rohn"],
+  ["Discipline is the bridge between goals and *accomplishment*.", "Jim Rohn"],
+  ["We must all suffer one of two things: the pain of discipline or the pain of *regret*.", "Jim Rohn"],
+  ["Take care of your body. It's the only place you have to *live*.", "Jim Rohn"],
+  ["Sometimes courage is the quiet voice at the end of the day saying, \"I will try again *tomorrow*.\"", "Mary Anne Radmacher"],
+  ["Hope is the thing with feathers that perches in the *soul*.", "Emily Dickinson"],
+  ["All we have to decide is what to do with the *time* that is given us.", "J.R.R. Tolkien"],
+  ["What you do makes a *difference*, and you have to decide what kind of difference you want to make.", "Jane Goodall"],
+  ["Dripping water hollows out stone, not through force but through *persistence*.", "Ovid"],
+  ["Patience and diligence, like faith, remove *mountains*.", "William Penn"],
+  ["Do not wait; the time will never be *just right*.", "Napoleon Hill"],
+  ["You miss one hundred percent of the shots you *don't take*.", "Wayne Gretzky"],
+  ["I fear the man who has practised one kick *10,000 times*.", "Bruce Lee"],
+  ["Knowing is not enough; we must apply. Willing is not enough; we must *do*.", "Johann Wolfgang von Goethe"],
+  ["Champions keep playing until they get it *right*.", "Billie Jean King"],
+  ["It's not whether you get knocked down, it's whether you *get up*.", "Vince Lombardi"],
+  ["Perfection is not attainable, but if we chase perfection we can catch *excellence*.", "Vince Lombardi"],
+  ["Mise en place is the *religion* of all good line cooks.", "Anthony Bourdain"],
+  ["In cooking you've got to have a *what-the-hell* attitude.", "Julia Child"],
+  ["Today you are You, that is truer than *true*.", "Dr. Seuss"],
+  ["A river cuts through rock not because of its power, but because of its *persistence*.", "Jim Watkins"],
+  ["Small daily improvements over time lead to *stunning* results.", "Robin Sharma"],
+  ["Act as if what you do makes a difference. *It does*.", "William James"],
+  ["All our life, so far as it has definite form, is but a mass of *habits*.", "William James"],
+  ["Compare yourself to who you were *yesterday*, not to who someone else is today.", "Jordan Peterson"],
+  ["I never dreamed about success. I *worked* for it.", "Estée Lauder"],
+  ["Be so good they can't *ignore* you.", "Steve Martin"],
+  ["There are no shortcuts to any place *worth going*.", "Beverly Sills"],
+  ["You can't use up creativity. The more you use, the *more* you have.", "Maya Angelou"],
+  ["What you do every day matters more than what you do *once in a while*.", "Gretchen Rubin"],
+  ["The best way out is always *through*.", "Robert Frost"],
+  ["I am not afraid of storms, for I am learning how to *sail* my ship.", "Louisa May Alcott"],
+  ["A ship in harbour is safe, but that is not what ships are *built* for.", "John A. Shedd"],
+  ["Success is the sum of small efforts, repeated *day in and day out*.", "Robert Collier"],
+  ["Great things are done by a series of *small things* brought together.", "Vincent van Gogh"],
+  ["What would life be if we had no *courage* to attempt anything?", "Vincent van Gogh"],
+  ["Nature does not hurry, yet everything is *accomplished*.", "Lao Tzu"],
+  ["Adopt the pace of nature: her secret is *patience*.", "Ralph Waldo Emerson"],
+  ["Do the thing and you will have the *power*.", "Ralph Waldo Emerson"],
+  ["You must do the thing you think you *cannot* do.", "Eleanor Roosevelt"],
+  ["Turn your face to the sun and the shadows fall *behind* you.", "Māori proverb"],
+  ["Anyone can start from now and make a brand new *ending*.", "Carl Bard"],
+  ["It is not the mountain we conquer, but *ourselves*.", "Edmund Hillary"],
+  ["Motivation gets you going, but discipline keeps you *growing*.", "John C. Maxwell"],
+];
+const QUOTE_START = new Date(2026, 9, 22);
+function roundOrder(round) {
+  let seed = round * 2654435761 + 1;
+  const rand = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const order = QUOTES.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+  if (round > 0 && order[0] === roundOrder(round - 1).at(-1)) [order[0], order[1]] = [order[1], order[0]];
+  return order;
+}
+function quoteForDay(date) {
+  const day = Math.max(0, Math.round((date - QUOTE_START) / 86400000));
+  return QUOTES[roundOrder(Math.floor(day / QUOTES.length))[day % QUOTES.length]];
+}
+
+/* ============ Game data ============ */
+const COLS = 6, ROWS = 6, TILES = COLS * ROWS;
+// Growth: sprout on day 1, full bloom at day 66 (average time for a habit to become automatic, Lally et al. 2010).
+const STAGES = [
+  { name: "Seed",        at: 0,  mult: 1,   beauty: 0, basket: 0 },
+  { name: "Sprout",      at: 1,  mult: 1.2, beauty: 1, basket: 0 },
+  { name: "Seedling",    at: 3,  mult: 1.4, beauty: 1, basket: 0 },
+  { name: "Young plant", at: 7,  mult: 1.6, beauty: 2, basket: 0.25 },
+  { name: "Bud",         at: 14, mult: 2,   beauty: 3, basket: 0.5 },
+  { name: "Bloom",       at: 30, mult: 2.5, beauty: 5, basket: 0.75 },
+  { name: "Full bloom",  at: 66, mult: 3,   beauty: 8, basket: 1.25 },
+];
+const BASE_XP = 10, BASE_GOLD = 4;
+const PLANTS = {
+  sunflower: { em: "🌻", name: "Sunflower",      rarity: "common" },
+  tulip:     { em: "🌷", name: "Tulip",          rarity: "common" },
+  daisy:     { em: "🌼", name: "Daisy",          rarity: "common" },
+  rose:      { em: "🌹", name: "Rose",           rarity: "uncommon" },
+  hibiscus:  { em: "🌺", name: "Hibiscus",       rarity: "uncommon" },
+  cactus:    { em: "🌵", name: "Cactus",         rarity: "uncommon" },
+  blossom:   { em: "🌸", name: "Cherry blossom", rarity: "rare" },
+  gum:       { em: "🌳", name: "Gum tree",       rarity: "rare" },
+  lotus:     { em: "🪷", name: "Lotus",          rarity: "epic" },
+};
+const PLANT_KEYS = Object.keys(PLANTS);
+const RAR_W = { common: 55, uncommon: 30, rare: 12, epic: 3 };
+const SEED_PRICE = { common: 30, uncommon: 80 };
+const PETALS_PER_CRYSTAL = 30;
+const ITEMS = {
+  rock:     { type: "decor", em: "🪨", name: "Garden rock",   price: 20,   beauty: 1 },
+  shroom:   { type: "decor", em: "🍄", name: "Toadstool",     price: 35,   beauty: 2 },
+  lantern:  { type: "decor", em: "🏮", name: "Lantern",       price: 60,   beauty: 4 },
+  bench:    { type: "decor", em: "🪑", name: "Bench",         price: 90,   beauty: 6 },
+  bamboo:   { type: "decor", em: "🎋", name: "Bamboo",        price: 110,  beauty: 7 },
+  fountain: { type: "decor", em: "⛲", name: "Fountain",      price: 220,  beauty: 14 },
+  statue:   { type: "decor", em: "🗿", name: "Stone statue",  price: 320,  beauty: 20 },
+  clay:     { type: "pot",   em: "🟤", name: "Clay pot",      price: 40,   beauty: 2, color: "#c0764a" },
+  glazed:   { type: "pot",   em: "🔵", name: "Glazed pot",    price: 120,  beauty: 5, color: "#4f7fc4" },
+  raised:   { type: "pot",   em: "🟫", name: "Raised bed",    price: 250,  beauty: 9, color: "#7a5236" },
+  lights:   { type: "wall",  em: "✨", name: "Fairy lights",  price: 60,   beauty: 3 },
+  quotes:   { type: "wall",  em: "📜", name: "Quote board",   price: 80,   beauty: 3 },
+  calendar: { type: "wall",  em: "📅", name: "Perfect-day calendar", price: 100, beauty: 4 },
+  trophies: { type: "wall",  em: "🏆", name: "Trophy shelf",  price: 120,  beauty: 5 },
+  bfcase:   { type: "wall",  em: "🦋", name: "Butterfly case", price: 150, beauty: 6 },
+  crystals: { type: "wall",  em: "💎", name: "Crystal shelf", price: 200,  beauty: 8 },
+  mulch:    { type: "mulch", em: "🍂", name: "Mulch",         price: 60 },
+};
+const CANS = [
+  { name: "Tin watering can",    price: 0,    mult: 1 },
+  { name: "Copper watering can", price: 150,  mult: 1.25 },
+  { name: "Brass watering can",  price: 450,  mult: 1.5 },
+  { name: "Golden watering can", price: 1200, mult: 2 },
+];
+// Australian butterflies: the main event.
+const SPECIES = [
+  { key: "cabbage",   name: "Cabbage White",       rarity: "common",    w: 40, hue: 200 },
+  { key: "grassblue", name: "Common Grass Blue",   rarity: "common",    w: 25, hue: 20 },
+  { key: "argus",     name: "Meadow Argus",        rarity: "uncommon",  w: 15, hue: 160 },
+  { key: "orchard",   name: "Orchard Swallowtail", rarity: "uncommon",  w: 10, hue: 230 },
+  { key: "triangle",  name: "Blue Triangle",       rarity: "rare",      w: 6,  hue: 300 },
+  { key: "wanderer",  name: "Wanderer",            rarity: "rare",      w: 3,  hue: 180 },
+  { key: "ulysses",   name: "Ulysses Swallowtail", rarity: "legendary", w: 1,  hue: 0 },
+];
+const BUTTERFLY_GIFT = { xp: 15, gold: 20 };
+const butterflyChance = b => Math.min(0.6, 0.04 + b * 0.004);
+const FOCUS = { 15: { xp: 30, gold: 10, petals: 1, rar: ["common"] },
+                25: { xp: 55, gold: 20, petals: 2, rar: ["common", "uncommon"] },
+                45: { xp: 110, gold: 45, petals: 3, rar: ["common", "uncommon", "rare"] },
+                60: { xp: 160, gold: 70, petals: 4, rar: ["common", "uncommon", "rare", "epic"] } };
+const FOCUS_GRACE_MS = 10000;
+const PERFECT_BONUS = { xp: 20, gold: 25 };
+// Levels: about Level 5 in week 1, Level 10 in ~3 weeks, Level 30 in ~1 year.
+const xpForLevel = L => 100 + 10 * (L - 1) * (L - 1);
+function levelInfo(xp) { let L = 1, left = xp; while (left >= xpForLevel(L)) { left -= xpForLevel(L); L++; } return { level: L, into: left, need: xpForLevel(L) }; }
+const totalXpFor = L => { let t = 0; for (let i = 1; i < L; i++) t += xpForLevel(i); return t; };
+const stageOf = g => { let s = 0; STAGES.forEach((st, i) => { if (g >= st.at) s = i; }); return s; };
+
+/* ============ Achievements and titles ============ */
+const countFull = () => S.habits.filter(h => stageOf(h.growth) === 6).length;
+const species = () => SPECIES.filter(s => S.journal[s.key]).length;
+const pressedTypes = () => PLANT_KEYS.filter(k => S.pressed[k]).length;
+const crystalCount = () => PLANT_KEYS.filter(k => S.crystals[k]).length;
+const hooksFilled = () => S.shed.walls.filter(Boolean).length;
+const ACH = [
+  // cat, id, emoji, name, description, progress fn [now, goal], title
+  ["Habits", "water1",   "💧", "First drop",       "Water a plant",                         () => [S.stats.waterings, 1], "Seedling"],
+  ["Habits", "water50",  "🚿", "Regular",          "Water plants 50 times",                 () => [S.stats.waterings, 50]],
+  ["Habits", "water250", "🌊", "Devoted",          "Water plants 250 times",                () => [S.stats.waterings, 250], "Devoted"],
+  ["Habits", "perfect1", "🌟", "Perfect day",      "Water every plant in one day",          () => [S.stats.perfectDays, 1]],
+  ["Habits", "perfect7", "📆", "Consistent",       "Have 7 perfect days",                   () => [S.stats.perfectDays, 7], "Consistent"],
+  ["Habits", "perfect30","🗓️", "Unshakeable",      "Have 30 perfect days",                  () => [S.stats.perfectDays, 30], "Unshakeable"],
+  ["Habits", "days75",   "💪", "Showed up",        "Water something on 75 different days",  () => [Object.keys(S.days).length, 75], "75 Hard Finisher"],
+  ["Habits", "bud",      "🌿", "Budding",          "Grow a plant to Bud (14 days)",         () => [S.stats.bestStage, 4]],
+  ["Habits", "bloom",    "🌺", "In bloom",         "Grow a plant to Bloom (30 days)",       () => [S.stats.bestStage, 5]],
+  ["Habits", "full",     "🌻", "Green Thumb",      "Grow a plant to Full bloom (66 days)",  () => [S.stats.bestStage, 6], "Green Thumb"],
+  ["Habits", "full3",    "👑", "Head gardener",    "Have 3 plants in Full bloom at once",   () => [countFull(), 3], "Head Gardener"],
+  ["Focus",  "focus1",   "⏳", "First focus",      "Finish a focus session",                () => [S.stats.focusDone, 1]],
+  ["Focus",  "focus5",   "🧘", "Five sessions",    "Finish 5 focus sessions",               () => [S.stats.focusDone, 5]],
+  ["Focus",  "focus10",  "📚", "Ten sessions",     "Finish 10 focus sessions",              () => [S.stats.focusDone, 10]],
+  ["Focus",  "focus25",  "🔒", "Locked in",        "Finish 25 focus sessions",              () => [S.stats.focusDone, 25], "Locked In"],
+  ["Focus",  "focus100", "🏯", "Monk mode",        "Finish 100 focus sessions",             () => [S.stats.focusDone, 100], "Monk Mode"],
+  ["Focus",  "focus60",  "🎯", "Deep focus",       "Finish a 60-minute session",            () => [S.stats.focus60, 1], "Deep Focus"],
+  ["Focus",  "hours10",  "⌛", "Ten hours",        "Focus for 10 hours in total",           () => [Math.floor(S.stats.focusMins / 60), 10]],
+  ["Focus",  "hours50",  "🎓", "Scholar",          "Focus for 50 hours in total",           () => [Math.floor(S.stats.focusMins / 60), 50], "Scholar"],
+  ["Collector", "press10",  "📖", "Pressed ten",   "Press 10 flowers in your herbarium",    () => [S.stats.focusDone, 10]],
+  ["Collector", "types5",   "🌈", "Variety",       "Press 5 different kinds of flower",     () => [pressedTypes(), 5], "Botanist"],
+  ["Collector", "petals100","🌸", "Petal pile",    "Collect 100 petals",                    () => [S.stats.petals, 100]],
+  ["Collector", "crystal1", "💎", "First crystal", "Crystallise a full jar of petals",      () => [crystalCount(), 1], "Crystal Keeper"],
+  ["Collector", "crystal5", "🔮", "Crystal garden","Crystallise 5 kinds of flower",         () => [crystalCount(), 5], "Crystal Collector"],
+  ["Garden", "decor1",   "🪨", "First touch",      "Place your first decoration",           () => [S.stats.placed, 1]],
+  ["Garden", "beauty50", "🎨", "Pretty garden",    "Reach 50 beauty",                       () => [beauty(), 50]],
+  ["Garden", "beauty150","🏡", "Showpiece",        "Reach 150 beauty",                      () => [beauty(), 150], "Landscaper"],
+  ["Garden", "gallery",  "🖼️", "Gallery",          "Fill all 6 hooks in your shed",         () => [hooksFilled(), 6]],
+  ["Garden", "golden",   "🏅", "Golden touch",     "Own the Golden watering can",           () => [S.can, 3], "Golden Touch"],
+  ["Garden", "gold1000", "💰", "Rich soil",        "Earn 1,000 gold in total",              () => [S.stats.goldEarned, 1000]],
+  ["Butterflies", "bf1",     "🦋", "First flutter",  "Get a butterfly visit",               () => [Object.values(S.journal).reduce((a, n) => a + n, 0), 1], "Butterfly Spotter"],
+  ["Butterflies", "bf4",     "🔎", "Half the book",  "Find 4 butterfly species",            () => [species(), 4]],
+  ["Butterflies", "bfall",   "🪽", "Butterfly whisperer", "Find all 7 species",             () => [species(), 7], "Butterfly Whisperer"],
+  ["Butterflies", "ulysses", "💙", "Ulysses!",       "Be visited by a Ulysses Swallowtail", () => [S.journal.ulysses || 0, 1], "Legend"],
+  ["Levels", "lvl5",   "⭐", "Level 5",  "Reach Level 5",  () => [levelInfo(S.xp).level, 5]],
+  ["Levels", "lvl10",  "🌠", "Level 10", "Reach Level 10", () => [levelInfo(S.xp).level, 10], "Rising"],
+  ["Levels", "lvl20",  "☄️", "Level 20", "Reach Level 20", () => [levelInfo(S.xp).level, 20], "Veteran"],
+  ["Secret", "owl",     "🦉", "Night owl",   "Finish a focus session that starts after 10 pm", () => [S.flags.owl ? 1 : 0, 1], "Night Owl", true],
+  ["Secret", "early",   "🐓", "Early bird",  "Water a plant before 7 am",                     () => [S.flags.early ? 1 : 0, 1], "Early Bird", true],
+  ["Secret", "comeback","🔁", "Comeback",    "Water a thirsty plant back to life",            () => [S.flags.comeback ? 1 : 0, 1], "Comeback Kid", true],
+  ["Secret", "rest",    "🍂", "Rest day",    "Use mulch on a low-energy day",                 () => [S.flags.mulched ? 1 : 0, 1], null, true],
+  ["Legendary", "filo", "🇵🇭", "Took the chance", "Reach Level 30, 6 plants in Full bloom and 5 butterfly species",
+    () => [Math.min(levelInfo(S.xp).level, 30) / 30 + Math.min(countFull(), 6) / 6 + Math.min(species(), 5) / 5, 3], "The Filo Kid Who Took the Chance"],
+].map(([cat, id, em, name, desc, prog, title, secret]) => ({ cat, id, em, name, desc, prog, title: title || null, secret: !!secret }));
+const ACH_BY = Object.fromEntries(ACH.map(a => [a.id, a]));
+const ACH_GOLD = 20;
+
+/* ============ Dates ============ */
+const pad = n => String(n).padStart(2, "0");
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+const addDays = (k, n) => { const d = fromKey(k); d.setDate(d.getDate() + n); return dayKey(d); };
+const weekKey = (k = dayKey()) => { const d = fromKey(k); const off = (d.getDay() + 6) % 7; d.setDate(d.getDate() - off); return dayKey(d); }; // Monday
+const niceDate = d => d.toLocaleDateString("en-AU", { weekday: "short", day: "numeric", month: "short" });
+const daysBetween = (a, b) => Math.round((fromKey(b) - fromKey(a)) / 86400000);
+
+/* ============ State ============ */
+const LS_KEY = "garden-v2", BEAT_KEY = "garden-beat";
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function newState() {
+  const t = dayKey();
+  const start = [["Gym workout (45 min)", "sunflower"], ["Outdoor workout", "cactus"], ["Hit my macros", "tulip"],
+                 ["Drink 1 L of water", "hibiscus"], ["Read 15 min / 1 chapter", "daisy"], ["Progress photo", "rose"]];
+  const spots = [7, 9, 11, 19, 21, 23];
+  return {
+    v: 2, name: "", title: null, xp: 0, gold: 0, created: t, settled: addDays(t, -1), lastOpen: Date.now(),
+    habits: start.map(([name, plant], i) => ({ id: uid(), name, plant, growth: 0, since: t, done: {}, tile: spots[i], pot: null })),
+    decor: [], inv: { mulch: 1 }, seeds: { sunflower: 2 }, can: 0,
+    petals: {}, crystals: {}, pressed: {}, dried: 0, focusLog: [],
+    shed: { walls: [null, null, null, null, null, null] },
+    basket: { last: Date.now() }, mulched: {}, mulchWeek: null,
+    journal: {}, visit: null, lastRoll: null, perfect: {}, packets: {}, days: {},
+    xpLog: {}, goal: { name: "Finish 75 Hard strong", level: 10 }, sound: true,
+    focus: { active: null, mins: 25, habitId: "" },
+    stats: { waterings: 0, perfectDays: 0, bestStage: 0, focusDone: 0, focus60: 0, focusMins: 0, petals: 0, placed: 0, goldEarned: 0 },
+    flags: {}, ach: {},
+  };
+}
+let S = null;
+function load() { try { const r = localStorage.getItem(LS_KEY); return r ? JSON.parse(r) : null; } catch { return null; } }
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch { toast("Couldn't save on this phone. Free up some storage."); } }
+function fill(s) { const d = newState(); for (const k of Object.keys(d)) if (s[k] === undefined) s[k] = d[k]; for (const k of Object.keys(d.stats)) if (s.stats[k] === undefined) s.stats[k] = 0; return s; }
+
+/* ============ Core rules ============ */
+// Missed days: each plant loses 1 growth per missed day (it wilts, never dies). Mulched days are safe.
+function settle() {
+  const yest = addDays(dayKey(), -1);
+  let p = S.settled, changed = false, guard = 0;
+  while (p < yest && guard++ < 400) {
+    p = addDays(p, 1);
+    if (S.mulched[p]) continue;
+    for (const h of S.habits) if (h.since <= p && !h.done[p] && h.growth > 0) { h.growth--; changed = true; }
+  }
+  if (p !== S.settled) { S.settled = p; changed = true; }
+  const cut = addDays(dayKey(), -120);
+  for (const h of S.habits) for (const k of Object.keys(h.done)) if (k < cut) delete h.done[k];
+  for (const k of Object.keys(S.xpLog)) if (k < addDays(dayKey(), -60)) delete S.xpLog[k];
+  return changed;
+}
+const isThirsty = h => { const t = dayKey(), y = addDays(t, -1); return !h.done[t] && h.since < t && !h.done[y] && !S.mulched[y] && !S.mulched[t]; };
+function beauty() {
+  let b = 0;
+  for (const d of S.decor) b += ITEMS[d.key]?.beauty || 0;
+  for (const h of S.habits) { if (!isThirsty(h)) b += STAGES[stageOf(h.growth)].beauty; if (h.pot) b += ITEMS[h.pot]?.beauty || 0; }
+  for (const w of S.shed.walls) if (w) b += ITEMS[w]?.beauty || 0;
+  return b + crystalCount() * 4;
+}
+function rewardFor(h) { const m = STAGES[stageOf(h.growth)].mult; return { xp: Math.round(BASE_XP * m), gold: Math.round(BASE_GOLD * m * CANS[S.can].mult) }; }
+function tileUsed() { const m = new Map(); S.habits.forEach(h => m.set(h.tile, { kind: "plant", h })); S.decor.forEach(d => m.set(d.tile, { kind: "decor", d })); return m; }
+function freeTile() { const u = tileUsed(); for (let i = 0; i < TILES; i++) if (!u.has(i)) return i; return -1; }
+function pickWeighted(list, w) { let r = Math.random() * list.reduce((a, x) => a + w(x), 0); for (const x of list) if ((r -= w(x)) < 0) return x; return list[0]; }
+function earn(xp, gold) { S.xp += xp; S.gold += gold; S.stats.goldEarned += Math.max(0, gold); const t = dayKey(); S.xpLog[t] = (S.xpLog[t] || 0) + xp; }
+function addPetals(type, n) { S.petals[type] = (S.petals[type] || 0) + n; S.stats.petals += n; }
+function basketInfo() {
+  const rate = S.habits.reduce((a, h) => a + (isThirsty(h) ? 0 : STAGES[stageOf(h.growth)].basket), 0); // gold per hour
+  const hrs = Math.min(8, (Date.now() - S.basket.last) / 3600000);
+  return { rate, hrs, gold: Math.floor(rate * hrs), full: hrs >= 8 };
+}
+function weekWatered() { const wk = weekKey(); let n = 0; for (let i = 0; i < 7; i++) if (S.days[addDays(wk, i)]) n++; return n; }
+function rollButterfly(reason) {
+  if (Math.random() >= butterflyChance(beauty())) return null;
+  const fly = pickWeighted(SPECIES, s => s.w);
+  const used = [...tileUsed().keys()];
+  S.visit = { date: dayKey(), sp: fly.key, tile: used.length ? used[Math.floor(Math.random() * used.length)] : 14 };
+  S.journal[fly.key] = (S.journal[fly.key] || 0) + 1;
+  earn(BUTTERFLY_GIFT.xp, BUTTERFLY_GIFT.gold);
+  return fly;
+}
+function checkAchievements() {
+  const got = [];
+  for (const a of ACH) {
+    if (S.ach[a.id]) continue;
+    const [now, goal] = a.prog();
+    if (now >= goal) { S.ach[a.id] = dayKey(); S.gold += ACH_GOLD; S.stats.goldEarned += ACH_GOLD; got.push(a); }
+  }
+  got.forEach((a, i) => setTimeout(() => { chime([880, 1175]); toast(`🏆 ${a.name} (+${ACH_GOLD} gold)` + (a.title ? ` · New title: ${a.title}` : "")); }, 700 + i * 900));
+  return got.length;
+}
+function afterAction() { S.stats.bestStage = Math.max(S.stats.bestStage, ...S.habits.map(h => stageOf(h.growth)), 0); checkAchievements(); save(); render(); }
+
+/* ============ Effects ============ */
+function el(tag, attrs = {}, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === "text") e.textContent = v;
+    else if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c);
+  return e;
+}
+let ac = null;
+function chime(notes) {
+  if (!S || !S.sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    notes.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + i * 0.08;
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.2, t0 + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.4);
+      o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + 0.45);
+    });
+  } catch {}
+}
+const buzz = ms => { try { navigator.vibrate?.(ms); } catch {} };
+function floatText(x, y, text, color) { const f = el("div", { class: "float", text }); f.style.left = x + "px"; f.style.top = y + "px"; f.style.color = color; document.body.append(f); setTimeout(() => f.remove(), 1200); }
+function toast(text) { const box = document.getElementById("toasts"); const t = el("div", { class: "toast", text }); box.append(t); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => t.remove(), 3200); }
+function modal(em, title, body, extra, emStyle) {
+  document.querySelector(".modal")?.remove();
+  const close = () => m.remove();
+  const box = el("div", { class: "box" }, el("div", { class: "em", text: em, style: emStyle || null }), el("h3", { text: title }),
+    body ? el("p", { text: body }) : null, extra || null, el("button", { class: "btn wide", text: "Nice", onclick: close }));
+  const m = el("div", { class: "modal", role: "dialog", "aria-modal": "true", onclick: e => { if (e.target === m) close(); } }, box);
+  document.body.append(m); box.querySelector(".btn.wide").focus();
+}
+const bfStyle = sp => `filter: hue-rotate(${sp.hue}deg) saturate(1.3);`;
+function plantGlyph(plantKey, st, wilt) {
+  const cls = "g" + st + (wilt ? " wilt" : "");
+  if (st === 0) return el("span", { class: "seedmound" + (wilt ? " wilt" : "") });
+  const em = st <= 2 ? "🌱" : st === 3 ? "🌿" : (PLANTS[plantKey]?.em || "🌻");
+  return el("span", { class: cls, text: em });
+}
+
+/* ============ Habit actions ============ */
+function toggleHabit(h, ev) {
+  const t = dayKey(), r = ev.currentTarget.getBoundingClientRect(), x = r.right - 50, y = r.top;
+  if (h.done[t]) {
+    const [xp, gold, petal] = h.done[t];
+    let back = gold + (S.perfect[t] ? PERFECT_BONUS.gold : 0);
+    if (S.gold < back) { toast("You've already spent that gold, so this can't be undone."); return; }
+    if (S.perfect[t]) { S.xp -= PERFECT_BONUS.xp; S.gold -= PERFECT_BONUS.gold; S.stats.perfectDays--; delete S.perfect[t]; }
+    S.xp -= xp; S.gold -= gold; S.xpLog[t] = Math.max(0, (S.xpLog[t] || 0) - xp); S.stats.waterings--;
+    if (petal && S.petals[petal] > 0) { S.petals[petal]--; S.stats.petals--; }
+    h.growth = Math.max(0, h.growth - 1); delete h.done[t];
+    if (!S.habits.some(o => o.done[t])) delete S.days[t];
+    save(); render(); return;
+  }
+  const wasThirsty = isThirsty(h), lvlBefore = levelInfo(S.xp).level, stBefore = stageOf(h.growth);
+  const rw = rewardFor(h);
+  // Petals fall from plants that have flowers (Bud and up).
+  const petal = stBefore >= 4 && Math.random() < 0.35 ? h.plant : null;
+  h.growth++; h.done[t] = [rw.xp, rw.gold, petal];
+  earn(rw.xp, rw.gold); S.stats.waterings++; S.days[t] = 1;
+  if (petal) addPetals(petal, 1);
+  if (wasThirsty) S.flags.comeback = true;
+  if (new Date().getHours() < 7) S.flags.early = true;
+  chime([523, 659, 784]); buzz(15);
+  floatText(x, y, `+${rw.xp} XP`, "var(--xp)");
+  setTimeout(() => floatText(x, y + 4, `+${rw.gold} gold`, "var(--gold)"), 160);
+  if (petal) setTimeout(() => floatText(x, y + 8, `+1 ${PLANTS[petal].name} petal`, "var(--epic)"), 320);
+  const later = [];
+  // Perfect day
+  if (!S.perfect[t] && S.habits.length && S.habits.every(o => o.done[t])) {
+    S.perfect[t] = 1; S.stats.perfectDays++; earn(PERFECT_BONUS.xp, PERFECT_BONUS.gold);
+    later.push(() => { chime([659, 784, 988, 1319]); modal("🌟", "Perfect day!", `Every plant watered. +${PERFECT_BONUS.gold} gold and +${PERFECT_BONUS.xp} XP.`); });
+  }
+  // Weekly seed packet: water on 5 of 7 days (Mon–Sun)
+  const wk = weekKey();
+  if (!S.packets[wk] && weekWatered() >= 5) {
+    S.packets[wk] = 1;
+    const seed = pickWeighted(PLANT_KEYS, k => RAR_W[PLANTS[k].rarity]);
+    S.seeds[seed] = (S.seeds[seed] || 0) + 1; earn(0, 30);
+    later.push(() => { chime([523, 784, 1047]); modal("🎁", "Weekly seed packet!", `5 days watered this week. You got ${PLANTS[seed].name} seeds (${PLANTS[seed].rarity}) and 30 gold. Plant them in Settings or swap a plant's flower.`, null); });
+  }
+  // Daily butterfly roll on the first watering of the day
+  if (S.lastRoll !== t) {
+    S.lastRoll = t;
+    const fly = rollButterfly();
+    if (fly) later.push(() => butterflyModal(fly));
+  }
+  const lvlAfter = levelInfo(S.xp).level, stAfter = stageOf(h.growth);
+  if (lvlAfter > lvlBefore) later.push(() => { chime([523, 659, 784, 1047]); modal("⭐", `Level ${lvlAfter}!`, "Your garden grows with you."); });
+  if (stAfter > stBefore) later.push(() => toast(`${h.name} grew into a ${STAGES[stAfter].name.toLowerCase()}! Now pays ×${STAGES[stAfter].mult}.`));
+  afterAction();
+  runQueue(later);
+}
+function runQueue(list) {
+  // Show one popup at a time; the next waits for the current one to close.
+  let i = 0;
+  const next = () => {
+    if (i >= list.length) return;
+    const fn = list[i++];
+    setTimeout(() => {
+      fn();
+      const m = document.querySelector(".modal");
+      if (m) { const obs = new MutationObserver(() => { if (!document.body.contains(m)) { obs.disconnect(); next(); } }); obs.observe(document.body, { childList: true }); }
+      else next();
+    }, 450);
+  };
+  next();
+}
+function butterflyModal(fly) { chime([784, 988, 1175, 1568]); buzz([20, 40, 20]); modal("🦋", `A ${fly.name} visited!`, `${fly.rarity[0].toUpperCase() + fly.rarity.slice(1)} butterfly. It left ${BUTTERFLY_GIFT.gold} gold and ${BUTTERFLY_GIFT.xp} XP, and it's in your journal now.`, null, bfStyle(fly)); }
+function useMulch() {
+  const t = dayKey();
+  if (S.mulchWeek === weekKey()) { toast("You've already had a rest day this week."); return; }
+  if (!S.inv.mulch) { toast("No mulch left. Buy some in the shop."); return; }
+  S.inv.mulch--; S.mulched[t] = 1; S.mulchWeek = weekKey(); S.flags.mulched = true;
+  chime([392, 330]); toast("Mulched. Plants you don't water today won't wilt.");
+  afterAction();
+}
+function collectBasket(ev) {
+  const b = basketInfo();
+  if (b.gold < 1) { toast("The basket's still filling. Grown plants (Young and up) fill it."); return; }
+  const r = ev.currentTarget.getBoundingClientRect();
+  earn(0, b.gold); S.basket.last = Date.now();
+  let petal = null;
+  const grown = S.habits.filter(h => stageOf(h.growth) >= 4);
+  if (grown.length && Math.random() < 0.3) { petal = grown[Math.floor(Math.random() * grown.length)].plant; addPetals(petal, 1); }
+  chime([784, 659, 784, 1047]); buzz(25);
+  floatText(r.left + r.width / 2, r.top, `+${b.gold} gold`, "var(--gold)");
+  if (petal) setTimeout(() => floatText(r.left + r.width / 2, r.top + 6, `+1 ${PLANTS[petal].name} petal`, "var(--epic)"), 200);
+  afterAction();
+}
+
+/* ============ Garden tile actions ============ */
+let selTile = null, moving = false, placing = null, picking = null; // picking: "pot" | "seed"
+function tapTile(i) {
+  const used = tileUsed();
+  if (placing) {
+    if (used.has(i)) { toast("That spot's taken. Pick an empty one."); return; }
+    S.decor.push({ id: uid(), key: placing, tile: i }); S.inv[placing]--; if (!S.inv[placing]) delete S.inv[placing];
+    S.stats.placed++; chime([660, 880]); placing = null; afterAction(); return;
+  }
+  if (moving && selTile != null) {
+    if (used.has(i)) { selTile = i; moving = false; render(); return; }
+    const o = used.get(selTile); if (o.kind === "plant") o.h.tile = i; else o.d.tile = i;
+    selTile = null; moving = false; save(); render(); return;
+  }
+  picking = null; selTile = used.has(i) ? (selTile === i ? null : i) : null; render();
+}
+function buy(key) {
+  const it = ITEMS[key]; if (S.gold < it.price) return;
+  S.gold -= it.price; S.inv[key] = (S.inv[key] || 0) + 1; chime([440, 554, 659]); buzz(10);
+  if (it.type === "decor") {
+    if (freeTile() === -1) toast(`${it.name} bought. Your garden is full, so it's in storage.`);
+    else { placing = key; selTile = null; moving = false; view = "garden"; window.scrollTo({ top: 0, behavior: "smooth" }); }
+  } else if (it.type === "pot") toast(`${it.name} bought. In your garden, tap a plant, then choose Pot.`);
+  else if (it.type === "wall") toast(`${it.name} bought. Hang it in your shed.`);
+  else toast(`${it.name} bought.`);
+  afterAction();
+}
+function buySeed(k) { const p = SEED_PRICE[PLANTS[k].rarity]; if (S.gold < p) return; S.gold -= p; S.seeds[k] = (S.seeds[k] || 0) + 1; chime([440, 554, 659]); toast(`${PLANTS[k].name} seeds bought. Use them to plant a new habit or swap a flower.`); afterAction(); }
+function buyCan() { const next = CANS[S.can + 1]; if (!next || S.gold < next.price) return; S.gold -= next.price; S.can++; chime([523, 659, 784, 1047]); toast(`${next.name}! Watering now pays ×${next.mult} gold.`); afterAction(); }
+
+/* ============ Focus mode ============ */
+let wakeLock = null, tick = null;
+async function keepAwake() { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {} }
+function releaseAwake() { try { wakeLock?.release(); } catch {} wakeLock = null; }
+function beat() { try { localStorage.setItem(BEAT_KEY, String(Date.now())); } catch {} }
+function lastBeat() { try { return Number(localStorage.getItem(BEAT_KEY)) || 0; } catch { return 0; } }
+function startFocus() {
+  const mins = S.focus.mins, cfg = FOCUS[mins];
+  const pool = PLANT_KEYS.filter(k => cfg.rar.includes(PLANTS[k].rarity));
+  const flower = pickWeighted(pool, k => ({ common: 50, uncommon: 30, rare: 15, epic: 5 })[PLANTS[k].rarity]);
+  S.focus.active = { start: Date.now(), mins, habitId: S.focus.habitId || "", flower, late: new Date().getHours() >= 22 };
+  beat(); save(); keepAwake(); chime([392, 523]); render(); runTick();
+}
+function runTick() { clearInterval(tick); tick = setInterval(() => { if (document.visibilityState !== "visible") return; beat(); focusCheck(); updateFocusView(); }, 1000); }
+function focusCheck() {
+  const a = S.focus.active; if (!a) return;
+  const end = a.start + a.mins * 60000, now = Date.now(), b = Math.max(lastBeat(), a.start);
+  if (now - b > FOCUS_GRACE_MS && b < end) return finishFocus(false);
+  if (now >= end) return finishFocus(true);
+}
+function finishFocus(ok) {
+  const a = S.focus.active; if (!a) return;
+  S.focus.active = null; clearInterval(tick); releaseAwake();
+  const later = [];
+  if (!ok) {
+    S.dried++; S.focusLog.unshift({ d: dayKey(), m: a.mins, f: a.flower, ok: false }); S.focusLog.length = Math.min(S.focusLog.length, 300);
+    later.push(() => modal("🥀", "Your focus flower dried out", "You left the app before the timer finished. Nothing else is lost. Try a shorter session next time."));
+    save(); render(); runQueue(later); return;
+  }
+  const cfg = FOCUS[a.mins], lvlBefore = levelInfo(S.xp).level;
+  earn(cfg.xp, cfg.gold); addPetals(a.flower, cfg.petals);
+  S.pressed[a.flower] = (S.pressed[a.flower] || 0) + 1;
+  S.stats.focusDone++; S.stats.focusMins += a.mins; if (a.mins === 60) S.stats.focus60++; if (a.late) S.flags.owl = true;
+  S.focusLog.unshift({ d: dayKey(), m: a.mins, f: a.flower, ok: true }); S.focusLog.length = Math.min(S.focusLog.length, 300);
+  const f = PLANTS[a.flower];
+  later.push(() => { chime([523, 659, 784, 1047, 1319]); buzz([30, 50, 30]);
+    modal(f.em, `${f.name} bloomed!`, `${a.mins} minutes locked in. +${cfg.xp} XP, +${cfg.gold} gold, +${cfg.petals} ${f.name.toLowerCase()} ${cfg.petals === 1 ? "petal" : "petals"}. It's pressed into your herbarium.`); });
+  const h = S.habits.find(x => x.id === a.habitId);
+  if (h && !h.done[dayKey()]) later.push(() => { const btn = document.createElement("button"); document.body.append(btn); toggleHabit(h, { currentTarget: btn }); btn.remove(); toast(`${h.name} watered by your focus session.`); });
+  if (a.mins === 60) { const fly = rollButterfly(); if (fly) later.push(() => butterflyModal(fly)); }
+  if (levelInfo(S.xp).level > lvlBefore) later.push(() => modal("⭐", `Level ${levelInfo(S.xp).level}!`, "Your garden grows with you."));
+  afterAction(); runQueue(later);
+}
+function updateFocusView() {
+  const a = S.focus.active; if (!a || view !== "focus") return;
+  const total = a.mins * 60000, left = Math.max(0, a.start + total - Date.now()), frac = 1 - left / total;
+  const tEl = document.getElementById("ftimer"), pEl = document.getElementById("fplant");
+  if (tEl) tEl.textContent = `${Math.floor(left / 60000)}:${pad(Math.floor(left / 1000) % 60)}`;
+  if (pEl) {
+    const st = frac < .15 ? 0 : frac < .35 ? 1 : frac < .55 ? 3 : frac < .8 ? 4 : 6;
+    const key = pEl.dataset.st;
+    if (key !== String(st)) { pEl.dataset.st = st; pEl.replaceChildren(plantGlyph(a.flower, st, false)); pEl.style.fontSize = (54 + frac * 40) + "px"; }
+  }
+}
+
+/* ============ Views ============ */
+let view = "garden", bookTab = "trophies", confirmKey = null, settingsOpen = false;
+function ViewGarden() {
+  const t = dayKey(), used = tileUsed(), b = beauty();
+  const [qt, qa] = quoteForDay(fromKey(t));
+  const q = el("q"); qt.split("*").forEach((part, i) => q.append(i % 2 ? el("b", { text: part }) : document.createTextNode(part)));
+  const bk = basketInfo();
+  const basket = el("button", { class: "basket", onclick: collectBasket },
+    el("span", { class: "em", text: "🧺" }),
+    el("span", { class: "grow" }, el("div", { class: "t", text: bk.gold >= 1 ? `${bk.gold} gold ready to collect${bk.full ? " (full)" : ""}` : "Harvest basket" }),
+      el("div", { class: "s", text: bk.rate > 0 ? `Fills at ${bk.rate.toFixed(2)} gold an hour from grown plants · full after 8 h` : "Grows once a plant reaches Young plant (7 days)" }),
+      el("div", { class: "bar" }, el("i", { style: `width:${Math.round(bk.hrs / 8 * 100)}%` }))));
+  basket.querySelector(".grow").style.flex = "1";
+
+  const plot = el("div", { class: "plot", role: "grid", "aria-label": "Your garden" });
+  for (let i = 0; i < TILES; i++) {
+    const o = used.get(i); let kids = [], label = "Empty spot";
+    if (o?.kind === "plant") {
+      const th = isThirsty(o.h), st = stageOf(o.h.growth);
+      if (o.h.pot) kids.push(el("i", { class: "potring", style: `background:${ITEMS[o.h.pot].color}` }));
+      kids.push(plantGlyph(o.h.plant, st, th));
+      if (st === 6 && !th) kids.push(el("span", { class: "badge", text: "✨" }));
+      label = `${o.h.name}, ${STAGES[st].name}${th ? ", thirsty" : ""}`;
+    } else if (o?.kind === "decor") { const it = ITEMS[o.d.key]; kids.push(el("span", { text: it?.em || "?" })); label = it?.name || "Decoration"; }
+    plot.append(el("button", { class: "tile" + (o ? "" : " free") + (placing || moving ? " placing" : "") + (selTile === i ? " sel" : ""), "aria-label": label, onclick: () => tapTile(i) }, kids));
+  }
+  if (S.visit && S.visit.date === t) {
+    const sp = SPECIES.find(s => s.key === S.visit.sp);
+    if (sp) { const f = el("div", { class: "fly", text: "🦋", style: bfStyle(sp), title: sp.name }); const c = S.visit.tile % COLS, r = Math.floor(S.visit.tile / COLS);
+      f.style.left = `calc(8px + ${(c + 0.45) / COLS} * (100% - 16px))`; f.style.top = `calc(8px + ${(r - 0.1) / ROWS} * (100% - 16px))`; plot.append(f); }
+  }
+  let bar = null;
+  if (placing) {
+    const it = ITEMS[placing];
+    bar = el("div", { class: "bar-box" }, el("span", { class: "what", text: `Tap an empty spot to place your ${it.name} ${it.em}` }), el("button", { class: "btn ghost small", text: "Later", onclick: () => { placing = null; render(); } }));
+  } else if (selTile != null && used.has(selTile)) {
+    const o = used.get(selTile);
+    if (o.kind === "plant") {
+      const h = o.h, st = stageOf(h.growth);
+      const pots = Object.keys(S.inv).filter(k => ITEMS[k]?.type === "pot" && S.inv[k] > 0);
+      const seeds = PLANT_KEYS.filter(k => S.seeds[k] > 0 && k !== h.plant);
+      bar = el("div", { class: "bar-box" },
+        el("div", { class: "what" }, h.name, el("small", { text: moving ? "Now tap an empty spot" : `${PLANTS[h.plant].name} · ${STAGES[st].name} · ${h.growth} growth${h.pot ? " · in a " + ITEMS[h.pot].name.toLowerCase() : ""}` })),
+        !moving ? el("button", { class: "btn small", text: "Move", onclick: () => { moving = true; picking = null; render(); } }) : null,
+        !moving ? el("button", { class: "btn ghost small", text: "Pot", onclick: () => { picking = picking === "pot" ? null : "pot"; render(); } }) : null,
+        !moving ? el("button", { class: "btn ghost small", text: "Swap flower", onclick: () => { picking = picking === "seed" ? null : "seed"; render(); } }) : null,
+        el("button", { class: "btn ghost small", text: moving ? "Cancel" : "Close", onclick: () => { selTile = null; moving = false; picking = null; render(); } }),
+        picking === "pot" ? el("div", { class: "picker" }, pots.length ? pots.map(k => el("button", { onclick: () => { if (h.pot) S.inv[h.pot] = (S.inv[h.pot] || 0) + 1; h.pot = k; S.inv[k]--; picking = null; chime([660, 880]); afterAction(); } }, `${ITEMS[k].em} ${ITEMS[k].name}`)) : el("span", { class: "note", text: "No pots yet. Buy one in the shop." }),
+          h.pot ? el("button", { onclick: () => { S.inv[h.pot] = (S.inv[h.pot] || 0) + 1; h.pot = null; picking = null; afterAction(); } }, "Remove pot") : null) : null,
+        picking === "seed" ? el("div", { class: "picker" }, seeds.length ? seeds.map(k => el("button", { onclick: () => { S.seeds[k]--; h.plant = k; picking = null; chime([660, 880, 1047]); toast(`${h.name} is now a ${PLANTS[k].name}. Growth kept.`); afterAction(); } }, `${PLANTS[k].em} ${PLANTS[k].name} ×${S.seeds[k]}`)) : el("span", { class: "note", text: "No other seeds. Get them from the shop or the weekly packet." })) : null);
+    } else {
+      const it = ITEMS[o.d.key];
+      bar = el("div", { class: "bar-box" }, el("div", { class: "what" }, it.name, el("small", { text: moving ? "Now tap an empty spot" : `+${it.beauty} beauty` })),
+        !moving ? el("button", { class: "btn small", text: "Move", onclick: () => { moving = true; render(); } }) : null,
+        !moving ? el("button", { class: "btn ghost small", text: "Put away", onclick: () => { S.decor = S.decor.filter(d => d !== o.d); S.inv[o.d.key] = (S.inv[o.d.key] || 0) + 1; selTile = null; afterAction(); } }) : null,
+        el("button", { class: "btn ghost small", text: moving ? "Cancel" : "Close", onclick: () => { selTile = null; moving = false; render(); } }));
+    }
+  }
+  const inv = Object.keys(S.inv).filter(k => S.inv[k] > 0 && ITEMS[k]?.type === "decor");
+  const storage = inv.length && !placing ? el("div", { class: "storage" }, "In storage:", inv.map(k => el("button", { "aria-label": `Place ${ITEMS[k].name}`, onclick: () => { if (freeTile() === -1) { toast("No empty spots. Put something away first."); return; } placing = k; selTile = null; render(); } }, `${ITEMS[k].em}×${S.inv[k]}`))) : null;
+
+  const doneCount = S.habits.filter(h => h.done[t]).length;
+  const list = el("div", { class: "habits" }, S.habits.map(h => {
+    const done = !!h.done[t], st = stageOf(h.growth), next = STAGES[st + 1], rw = rewardFor(h), th = isThirsty(h);
+    const pct = next ? Math.round((h.growth - STAGES[st].at) / (next.at - STAGES[st].at) * 100) : 100;
+    const meta = done ? `Watered today · ${STAGES[st].name}` : th ? "Thirsty: missed yesterday, so it's wilting" : next ? `${STAGES[st].name} · ${next.at - h.growth} more ${next.at - h.growth === 1 ? "day" : "days"} to ${next.name}` : "Full bloom · pays ×3";
+    return el("button", { class: "habit" + (done ? " done" : ""), "aria-pressed": String(done), onclick: e => toggleHabit(h, e) },
+      el("span", { class: "ico" }, plantGlyph(h.plant, Math.max(st, 0), th && !done)),
+      el("span", { style: "min-width:0" }, el("div", { class: "hn", text: h.name }), el("div", { class: "meta" + (th && !done ? " thirsty" : ""), text: meta }), el("div", { class: "grow-bar" }, el("i", { style: `width:${pct}%` }))),
+      el("span", { class: "rw" }, done ? "✓" : [el("div", { class: "x", text: `+${rw.xp} XP` }), el("div", { class: "g", text: `+${rw.gold} gold` })]));
+  }));
+  const restUsed = S.mulchWeek === weekKey();
+  const rest = S.mulched[t] ? el("p", { class: "note", text: "🍂 Rest day: mulched, so nothing wilts today." })
+    : el("div", { class: "row" }, el("p", { class: "note grow", text: restUsed ? "Rest day used this week." : `Low-energy day? Mulch the garden so nothing wilts (1 per week · ${S.inv.mulch || 0} mulch).` }),
+        !restUsed ? (confirmKey === "mulch" ? el("button", { class: "btn small", text: "Yes, rest day", onclick: () => { confirmKey = null; useMulch(); } }) : el("button", { class: "btn ghost small", text: "🍂 Mulch", disabled: !S.inv.mulch, onclick: () => { confirmKey = "mulch"; render(); } })) : null);
+
+  return [
+    el("div", { class: "sign" }, q, el("small", { text: "— " + qa })),
+    basket,
+    el("section", {}, el("div", { class: "head" }, el("h2", { text: "Your garden" }), el("div", { class: "chips" }, el("span", { class: "chip", text: `Beauty ${b}` }), el("span", { class: "chip", text: `🦋 ${Math.round(butterflyChance(b) * 100)}%` }))), plot, bar, storage),
+    el("section", {}, el("div", { class: "head" }, el("h2", { text: "Water today" }), el("span", { class: "dayline", text: `${doneCount}/${S.habits.length} · ${weekWatered()}/5 days for this week's seed packet` })),
+      S.habits.length ? list : el("p", { class: "note", text: "No plants yet. Add habits in Settings (⚙️)." }), rest),
+    ViewGoal(),
+  ];
+}
+function ViewGoal() {
+  const g = S.goal, left = Math.max(0, totalXpFor(g.level) - S.xp), t = dayKey();
+  let sum = 0, days = 0; for (let i = 1; i <= 7; i++) { const k = addDays(t, -i); if (k >= S.created) { sum += S.xpLog[k] || 0; days++; } }
+  const pace = days ? sum / days : 0;
+  const full = S.habits.reduce((a, h) => a + rewardFor(h).xp, 0) + PERFECT_BONUS.xp;
+  const eta = r => { const d = new Date(); d.setDate(d.getDate() + Math.ceil(left / r)); return d; };
+  const lines = [];
+  let headline;
+  if (left === 0) { headline = "Goal reached! 🎉"; lines.push("Set a new target level in Settings."); }
+  else {
+    headline = `Level ${g.level} by ${niceDate(eta(full))}`;
+    lines.push(`${left.toLocaleString("en-AU")} XP to go, if you water every plant daily (${full} XP a day now; it rises as plants grow). Focus sessions get you there faster.`);
+    if (pace > 0) lines.push(`At your last-7-days pace (${Math.round(pace)} XP a day): ${niceDate(eta(pace))}.`);
+  }
+  const age = daysBetween(S.created, t) + 1;
+  const miles = [[7, "Week 1"], [75, "Chapter 1"], [182, "6 months"], [365, "1 year"]];
+  return el("section", { class: "card goal" }, el("label", { class: "lbl", text: "Goal: " + g.name }), el("div", { class: "eta", text: headline }), lines.map(l => el("p", { text: l })),
+    el("label", { class: "lbl", text: `Day ${age} of your garden` }),
+    el("div", { class: "miles" }, miles.map(([d, n]) => el("div", { class: "mile" + (age >= d ? " on" : "") }, el("b", { text: age >= d ? "✓" : `${d - age}d` }), n))));
+}
+function ViewFocus() {
+  const a = S.focus.active;
+  if (a) {
+    const h = S.habits.find(x => x.id === a.habitId);
+    const st = el("div", { class: "focus-stage running" },
+      el("div", { class: "s", text: h ? `Focusing on: ${h.name}` : "Focusing" }),
+      el("div", { class: "pot" }, el("div", { class: "plant", id: "fplant", "data-st": "x" }), el("div", { class: "vase" })),
+      el("div", { class: "timer", id: "ftimer", text: "" }),
+      el("p", { class: "note", text: "Keep this screen open. Put your phone face down and do the work. Leaving the app for more than 10 seconds dries the flower." }),
+      confirmKey === "giveup" ? el("div", { class: "row" }, el("button", { class: "btn", text: "Yes, give up", onclick: () => { confirmKey = null; finishFocus(false); } }), el("button", { class: "btn ghost", text: "Keep going", onclick: () => { confirmKey = null; render(); } }))
+        : el("button", { class: "btn ghost small", text: "Give up", onclick: () => { confirmKey = "giveup"; render(); } }));
+    setTimeout(updateFocusView, 0);
+    return [el("h2", { text: "Focus" }), st];
+  }
+  const cfg = FOCUS[S.focus.mins];
+  const opts = el("div", { class: "opts" }, Object.keys(FOCUS).map(Number).map(m => el("button", { class: "opt", "aria-pressed": String(S.focus.mins === m), onclick: () => { S.focus.mins = m; save(); render(); } }, `${m} min`, el("small", { text: `+${FOCUS[m].gold} gold` }))));
+  const sel = el("select", { id: "focus-habit", "aria-label": "What are you focusing on?", onchange: e => { S.focus.habitId = e.target.value; save(); } },
+    el("option", { value: "", text: "Study / work / anything" }), S.habits.map(h => { const o = el("option", { value: h.id, text: `${h.name} (waters it)` }); if (S.focus.habitId === h.id) o.selected = true; return o; }));
+  const rar = cfg.rar.at(-1);
+  return [
+    el("h2", { text: "Focus" }),
+    el("p", { class: "note", text: "Plant a focus flower and lock in. Stay in the app until it blooms. Longer sessions grow rarer flowers." }),
+    el("div", { class: "focus-stage" },
+      el("div", { class: "pot" }, el("div", { class: "plant" }, el("span", { class: "seedmound", style: "font-size:84px" })), el("div", { class: "vase" })),
+      opts,
+      el("div", { class: "row", style: "width:100%" }, sel),
+      el("div", { class: "s", text: `Reward: +${cfg.xp} XP · +${cfg.gold} gold · +${cfg.petals} ${cfg.petals === 1 ? "petal" : "petals"} · flowers up to ` }, el("span", { class: "rar " + rar, text: rar }), S.focus.mins === 60 ? " · bonus butterfly roll" : ""),
+      el("button", { class: "btn wide", text: `Start ${S.focus.mins}-minute focus`, onclick: startFocus })),
+    el("div", { class: "grid2" },
+      el("div", { class: "card" }, el("div", { class: "s", text: "Sessions finished" }), el("div", { class: "big", text: String(S.stats.focusDone) })),
+      el("div", { class: "card" }, el("div", { class: "s", text: "Total focus" }), el("div", { class: "big", text: `${Math.floor(S.stats.focusMins / 60)}h ${S.stats.focusMins % 60}m` }))),
+  ];
+}
+let hookPick = null;
+function ViewShed() {
+  const walls = S.shed.walls;
+  const live = k => ({
+    quotes: () => quoteForDay(new Date())[1].split(" ·")[0],
+    calendar: () => `${S.stats.perfectDays} perfect days`,
+    trophies: () => `${Object.keys(S.ach).length} trophies`,
+    bfcase: () => `${species()} of ${SPECIES.length} species`,
+    crystals: () => crystalCount() ? PLANT_KEYS.filter(p => S.crystals[p]).map(p => PLANTS[p].em).join("") : "Empty",
+    lights: () => "Glowing",
+  })[k]?.() || "";
+  const wallInv = Object.keys(S.inv).filter(k => ITEMS[k]?.type === "wall" && S.inv[k] > 0);
+  const wall = el("div", { class: "wall" }, walls.map((w, i) => el("button", { class: "hook" + (w ? " full" : ""), "aria-label": w ? ITEMS[w].name : "Empty hook", onclick: () => { hookPick = hookPick === i ? null : i; render(); } },
+    w ? [el("span", { class: "big", text: ITEMS[w].em }), el("span", { text: ITEMS[w].name }), el("span", { class: "s", text: live(w) })] : [el("span", { class: "big", text: "🪝" }), "Empty hook"])));
+  let pick = null;
+  if (hookPick != null) {
+    const cur = walls[hookPick];
+    pick = el("div", { class: "bar-box" }, el("span", { class: "what", text: cur ? ITEMS[cur].name : "Hang something here" }),
+      el("div", { class: "picker" }, wallInv.map(k => el("button", { onclick: () => { if (cur) S.inv[cur] = (S.inv[cur] || 0) + 1; walls[hookPick] = k; S.inv[k]--; hookPick = null; chime([660, 880]); afterAction(); } }, `${ITEMS[k].em} ${ITEMS[k].name}`)),
+        cur ? el("button", { onclick: () => { S.inv[cur] = (S.inv[cur] || 0) + 1; walls[hookPick] = null; hookPick = null; afterAction(); } }, "Take down") : null,
+        !wallInv.length && !cur ? el("span", { class: "note", text: "No wall displays yet. Buy them in the shop." }) : null));
+  }
+  const jars = el("div", { class: "grid3" }, PLANT_KEYS.map(k => {
+    const n = S.petals[k] || 0, p = PLANTS[k], done = S.crystals[k];
+    return el("div", { class: "card jar" },
+      el("span", { class: "big" + (done ? " crystal" : ""), text: p.em }), el("span", { class: "s", text: done ? "Crystallised" : `${Math.min(n, PETALS_PER_CRYSTAL)}/${PETALS_PER_CRYSTAL}` }),
+      done ? null : el("div", { class: "fill" }, el("i", { style: `width:${Math.min(100, n / PETALS_PER_CRYSTAL * 100)}%` })),
+      !done && n >= PETALS_PER_CRYSTAL ? el("button", { class: "btn small", text: "Crystallise", onclick: () => { S.petals[k] -= PETALS_PER_CRYSTAL; S.crystals[k] = dayKey(); chime([1047, 1319, 1568, 2093]); modal("💎", `Crystal ${p.name}!`, "It sparkles on your crystal shelf and adds 4 beauty to your garden."); afterAction(); } }) : null);
+  }));
+  const best = Math.max(...S.habits.map(h => h.growth), 0);
+  const unlocked = S.stats.bestStage >= 6;
+  const seeds = PLANT_KEYS.filter(k => S.seeds[k] > 0);
+  return [
+    el("h2", { text: "Your shed" }),
+    el("p", { class: "note", text: "Tap a hook to hang a display. Displays add beauty and show your progress." }),
+    wall, pick,
+    el("section", {}, el("h2", { text: "Petal jars" }), el("p", { class: "note", text: `Collect ${PETALS_PER_CRYSTAL} petals of a flower to crystallise it. Petals drop from focus sessions, plants at Bud and up, and the harvest basket.` }), jars),
+    el("section", {}, el("h2", { text: "Tools and supplies" }),
+      el("div", { class: "card" }, el("div", { class: "t", text: `💧 ${CANS[S.can].name}` }), el("div", { class: "s", text: `Watering pays ×${CANS[S.can].mult} gold. Upgrades are in the shop.` })),
+      el("div", { class: "card" }, el("div", { class: "t", text: `🍂 Mulch ×${S.inv.mulch || 0}` }), el("div", { class: "s", text: "One rest day a week. Use it from the Garden tab." })),
+      el("div", { class: "card" }, el("div", { class: "t", text: "🌰 Seeds" }), el("div", { class: "s", text: seeds.length ? seeds.map(k => `${PLANTS[k].em} ${PLANTS[k].name} ×${S.seeds[k]}`).join(" · ") : "None. Get them in the shop or from the weekly packet." }))),
+    el("section", { class: "card" }, el("div", { class: "t", text: unlocked ? "🏗️ Building plot: unlocked!" : "🔒 Building plot" }),
+      el("p", { class: "note", text: unlocked ? "Your first plant reached Full bloom. Designing and building your own shed arrives in the next update." : `Unlocks when your first plant reaches Full bloom. Your best plant: ${Math.min(best, 66)} of 66 days.` }),
+      unlocked ? null : el("div", { class: "grow-bar" }, el("i", { style: `width:${Math.min(100, best / 66 * 100)}%` }))),
+  ];
+}
+let shopTab = "decor";
+function ViewShop() {
+  const b = beauty();
+  const tabs = [["decor", "Garden"], ["pot", "Pots"], ["wall", "Displays"], ["seeds", "Seeds"], ["tools", "Tools"]];
+  const itemCard = k => { const it = ITEMS[k]; const owned = (S.inv[k] || 0);
+    return el("div", { class: "card" }, el("div", { class: "big", text: it.em }), el("div", { class: "t", text: it.name }),
+      el("div", { class: "s", text: (it.beauty ? `+${it.beauty} beauty` : "1 rest day each") + (owned ? ` · ${owned} in storage` : "") }),
+      el("button", { class: "btn small", disabled: S.gold < it.price, onclick: () => buy(k) }, S.gold < it.price ? `Need ${it.price - S.gold} more` : `Buy · ${it.price} gold`)); };
+  let body;
+  if (shopTab === "seeds") body = el("div", { class: "grid2" }, PLANT_KEYS.filter(k => SEED_PRICE[PLANTS[k].rarity]).map(k => { const p = SEED_PRICE[PLANTS[k].rarity];
+      return el("div", { class: "card" }, el("div", { class: "big", text: PLANTS[k].em }), el("div", { class: "t", text: `${PLANTS[k].name} seeds` }), el("div", { class: "rar " + PLANTS[k].rarity, text: PLANTS[k].rarity }),
+        el("button", { class: "btn small", disabled: S.gold < p, onclick: () => buySeed(k) }, S.gold < p ? `Need ${p - S.gold} more` : `Buy · ${p} gold`)); }),
+      el("div", { class: "card" }, el("div", { class: "big", text: "🎁" }), el("div", { class: "t", text: "Rare and epic seeds" }), el("div", { class: "s", text: "Only from weekly seed packets: water on 5 days in a week." })));
+  else if (shopTab === "tools") { const next = CANS[S.can + 1];
+    body = el("div", { class: "grid2" },
+      el("div", { class: "card" }, el("div", { class: "big", text: "💧" }), el("div", { class: "t", text: next ? next.name : "Golden can owned" }), el("div", { class: "s", text: next ? `Watering pays ×${next.mult} gold (now ×${CANS[S.can].mult})` : "Max tier reached" }),
+        next ? el("button", { class: "btn small", disabled: S.gold < next.price, onclick: buyCan }, S.gold < next.price ? `Need ${next.price - S.gold} more` : `Buy · ${next.price} gold`) : null),
+      itemCard("mulch")); }
+  else body = el("div", { class: "grid2" }, Object.keys(ITEMS).filter(k => ITEMS[k].type === shopTab).map(itemCard));
+  return [
+    el("div", { class: "head" }, el("h2", { text: "Garden shop" }), el("span", { class: "chip", text: `Beauty ${b} · 🦋 ${Math.round(butterflyChance(b) * 100)}%` })),
+    el("p", { class: "note", text: "Flowers can't be bought. You grow them. Gold buys seeds, pots, tools and things to make your garden and shed beautiful." }),
+    el("div", { class: "seg" }, tabs.map(([k, n]) => el("button", { "aria-pressed": String(shopTab === k), onclick: () => { shopTab = k; render(); } }, n))),
+    body,
+  ];
+}
+function ViewBook() {
+  const tabs = [["trophies", "Trophies"], ["titles", "Titles"], ["pressed", "Pressed"], ["butterflies", "Butterflies"]];
+  let body;
+  if (bookTab === "trophies") {
+    const cats = [...new Set(ACH.map(a => a.cat))];
+    const earned = Object.keys(S.ach).length;
+    body = [el("p", { class: "note", text: `${earned} of ${ACH.length} trophies. Each one pays ${ACH_GOLD} gold, and many unlock a title.` }),
+      cats.map(c => el("section", {}, el("h3", { text: c }), ACH.filter(a => a.cat === c).map(a => {
+        const have = !!S.ach[a.id], [now, goal] = a.prog(), hide = a.secret && !have;
+        return el("div", { class: "ach" + (have ? "" : " off") }, el("div", { class: "em", text: hide ? "❔" : a.em }),
+          el("div", {}, el("div", { class: "t", text: hide ? "Secret trophy" : a.name }), el("div", { class: "s", text: hide ? "Keep playing to discover it" : a.desc }), a.title && !hide ? el("div", { class: "tt", text: "Title: " + a.title }) : null),
+          el("div", { class: "pr", text: have ? "✓" : hide ? "" : a.id === "filo" ? `${Math.floor(now / goal * 100)}%` : `${Math.min(now, goal)}/${goal}` }));
+      })))];
+  } else if (bookTab === "titles") {
+    const titled = ACH.filter(a => a.title);
+    body = [el("p", { class: "note", text: "Tap a title you've earned to show it under your name." }),
+      el("div", { class: "habits" }, titled.map(a => { const have = !!S.ach[a.id], hide = a.secret && !have, on = S.title === a.id;
+        return el("button", { class: "habit" + (on ? " done" : ""), style: "grid-template-columns:44px 1fr auto", disabled: !have, onclick: () => { S.title = on ? null : a.id; save(); render(); } },
+          el("span", { class: "big", style: "font-size:28px;text-align:center" + (have ? "" : ";filter:grayscale(1);opacity:.5"), text: hide ? "❔" : a.em }),
+          el("span", {}, el("div", { class: "hn", text: hide ? "Secret title" : a.title }), el("div", { class: "meta", text: have ? (on ? "Showing now" : "Tap to show") : hide ? "Hidden" : a.desc })),
+          el("span", { class: "rw", text: on ? "✓" : "" })); }))];
+  } else if (bookTab === "pressed") {
+    const ok = S.focusLog.filter(x => x.ok);
+    body = [el("p", { class: "note", text: `Every focus session you finish is pressed here. ${S.stats.focusDone} pressed, ${S.dried} dried out.` }),
+      el("div", { class: "grid3" }, PLANT_KEYS.map(k => { const n = S.pressed[k] || 0, p = PLANTS[k];
+        return el("div", { class: "card jar" + (n ? "" : " locked") }, el("span", { class: "big", text: p.em }), el("span", { class: "t", style: "font-size:13px", text: n ? p.name : "???" }), el("span", { class: "rar " + p.rarity, text: p.rarity }), el("span", { class: "s", text: n ? `×${n}` : "Not pressed" })); })),
+      ok.length ? el("section", {}, el("h3", { text: "Recent sessions" }), ok.slice(0, 12).map(x => el("div", { class: "row note" }, el("span", { text: PLANTS[x.f]?.em || "🌼" }), el("span", { class: "grow", text: `${x.m} min · ${PLANTS[x.f]?.name || ""}` }), el("span", { text: niceDate(fromKey(x.d)) })))) : null];
+  } else {
+    const total = Object.values(S.journal).reduce((a, n) => a + n, 0);
+    body = [el("p", { class: "note", text: `Don't chase butterflies. Build a garden. Even if no butterfly comes, you still have a beautiful garden. ${species()} of ${SPECIES.length} species · ${total} visits.` }),
+      el("div", { class: "grid2" }, SPECIES.map(sp => { const n = S.journal[sp.key] || 0;
+        return el("div", { class: "card" + (n ? "" : " locked") }, el("div", { class: "big", text: "🦋", style: n ? bfStyle(sp) : null }), el("div", { class: "t", text: n ? sp.name : "Not seen yet" }), el("div", { class: "rar " + sp.rarity, text: sp.rarity }), el("div", { class: "s", text: n ? `Visited ${n} ${n === 1 ? "time" : "times"}` : "Keep building your garden" })); }))];
+  }
+  return [el("h2", { text: "Herbarium" }), el("div", { class: "seg" }, tabs.map(([k, n]) => el("button", { "aria-pressed": String(bookTab === k), onclick: () => { bookTab = k; render(); } }, n))), body];
+}
+function ViewSettings() {
+  const seedsAvail = PLANT_KEYS.filter(k => S.seeds[k] > 0);
+  const rows = S.habits.map(h => el("div", { class: "row" },
+    el("span", { class: "big", style: "font-size:24px", text: PLANTS[h.plant].em }),
+    el("input", { type: "text", class: "grow", id: "name-" + h.id, value: h.name, maxlength: "40", "aria-label": "Habit name", onchange: e => { const v = e.target.value.trim(); if (v) { h.name = v; save(); render(); } } }),
+    confirmKey === "del-" + h.id ? el("button", { class: "btn small", text: "Yes, remove", onclick: () => { S.habits = S.habits.filter(x => x !== h); if (h.pot) S.inv[h.pot] = (S.inv[h.pot] || 0) + 1; confirmKey = null; save(); render(); } })
+      : el("button", { class: "btn ghost small", text: "Remove", "aria-label": "Remove " + h.name, onclick: () => { confirmKey = "del-" + h.id; render(); } })));
+  const add = el("form", { class: "form", onsubmit: e => { e.preventDefault();
+      const name = e.target.querySelector("#new-habit").value.trim(), seed = e.target.querySelector("#new-seed")?.value;
+      if (!name) { toast("Give the habit a name first."); return; }
+      if (!seed) { toast("You need a seed to plant a new habit. Buy one in the shop."); return; }
+      const tile = freeTile(); if (tile === -1) { toast("Your garden is full. Put a decoration away first."); return; }
+      S.seeds[seed]--; S.habits.push({ id: uid(), name, plant: seed, growth: 0, since: dayKey(), done: {}, tile, pot: null }); chime([523, 659]); toast(`Planted ${PLANTS[seed].name} for "${name}".`); save(); render(); } },
+    el("input", { type: "text", id: "new-habit", placeholder: "New habit, e.g. Stretch 5 min", maxlength: "40", "aria-label": "New habit name" }),
+    el("div", { class: "row" }, seedsAvail.length ? el("select", { id: "new-seed", class: "grow", "aria-label": "Seed to plant" }, seedsAvail.map(k => el("option", { value: k, text: `${PLANTS[k].em} ${PLANTS[k].name} seed ×${S.seeds[k]}` }))) : el("span", { class: "note grow", text: "No seeds. Buy some in the shop first." }),
+      el("button", { class: "btn small", type: "submit", text: "Plant habit", disabled: !seedsAvail.length || S.habits.length >= 10 })));
+  return [
+    el("div", { class: "head" }, el("h2", { text: "Settings" }), el("button", { class: "btn ghost small", text: "Done", onclick: () => { settingsOpen = false; confirmKey = null; render(); } })),
+    el("section", { class: "card" }, el("label", { class: "lbl", for: "your-name", text: "Your name" }),
+      el("input", { type: "text", id: "your-name", value: S.name, maxlength: "24", placeholder: "Gardener", onchange: e => { S.name = e.target.value.trim(); save(); render(); } })),
+    el("section", { class: "card" }, el("h3", { text: "Your habits" }), el("p", { class: "note", text: "Each habit is a plant. Removing one removes its plant and growth. New habits need a seed." }), rows, S.habits.length < 10 ? add : el("p", { class: "note", text: "10 habits is the limit." })),
+    el("section", { class: "card" }, el("h3", { text: "Your goal" }),
+      el("input", { type: "text", id: "goal-name", value: S.goal.name, maxlength: "50", "aria-label": "Goal name", onchange: e => { const v = e.target.value.trim(); if (v) { S.goal.name = v; save(); } } }),
+      el("div", { class: "row" }, el("label", { class: "lbl grow", for: "goal-level", text: "Target level" }),
+        el("input", { type: "number", id: "goal-level", min: "2", max: "99", value: String(S.goal.level), onchange: e => { S.goal.level = Math.min(99, Math.max(2, parseInt(e.target.value, 10) || 10)); save(); render(); } }))),
+    el("section", { class: "card" }, el("h3", { text: "Sound" }), el("button", { class: "btn ghost", text: S.sound ? "Sound on 🔔" : "Sound off 🔕", onclick: () => { S.sound = !S.sound; save(); render(); } })),
+    el("section", { class: "card" }, el("h3", { text: "Backup" }),
+      el("p", { class: "note", text: "Your garden is saved on this phone. Copy a backup code now and then and keep it somewhere safe, like your Notes app." }),
+      el("button", { class: "btn", text: "Copy backup code", onclick: copyBackup }),
+      el("textarea", { id: "restore-code", placeholder: "Paste a backup code here to restore", "aria-label": "Backup code" }),
+      confirmKey === "restore" ? el("div", { class: "row" }, el("button", { class: "btn", text: "Yes, replace my garden", onclick: restoreBackup }), el("button", { class: "btn ghost", text: "Cancel", onclick: () => { confirmKey = null; render(); } }))
+        : el("button", { class: "btn ghost", text: "Restore from code", onclick: () => { confirmKey = "restore"; const v = document.getElementById("restore-code").value; render(); document.getElementById("restore-code").value = v; } })),
+    el("section", { class: "card" }, el("h3", { text: "How it works" }),
+      el("p", { class: "note", text: "Tap a habit to water its plant: you earn XP (levels) and gold (shop). Growth: Sprout day 1, Seedling 3, Young plant 7, Bud 14, Bloom 30, Full bloom 66. Bigger plants pay more. Miss a day and the plant wilts and loses 1 growth; it never dies. Water everything for a Perfect day bonus. Water on 5 days in a week for a seed packet. Your first watering each day rolls for a butterfly: the more beautiful your garden, the better the chance." })),
+  ];
+}
+function copyBackup() {
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  const done = () => toast("Backup code copied. Paste it into your Notes app.");
+  try { navigator.clipboard.writeText(code).then(done, () => fallback()); } catch { fallback(); }
+  function fallback() { const ta = document.getElementById("restore-code"); ta.value = code; ta.select(); toast("Select-all and copy the code in the box."); }
+}
+function restoreBackup() {
+  try {
+    const raw = document.getElementById("restore-code").value.trim();
+    const s = JSON.parse(decodeURIComponent(escape(atob(raw))));
+    if (!s || s.v !== 2 || !Array.isArray(s.habits)) throw new Error("bad");
+    S = fill(s); confirmKey = null; settle(); save(); render(); toast("Garden restored.");
+  } catch { confirmKey = null; render(); toast("That code didn't work. Check you copied all of it."); }
+}
+
+const NAV = [["garden", "🌿", "Garden"], ["focus", "⏳", "Focus"], ["shed", "🛖", "Shed"], ["shop", "🛍️", "Shop"], ["book", "📖", "Herbarium"]];
+function render() {
+  if (!S) return;
+  const li = levelInfo(S.xp);
+  document.getElementById("gold").textContent = S.gold.toLocaleString("en-AU");
+  document.getElementById("lvl").textContent = "Lv " + li.level;
+  document.getElementById("xpbar").style.width = Math.round(li.into / li.need * 100) + "%";
+  document.getElementById("xptxt").textContent = `${li.into} / ${li.need} XP`;
+  document.getElementById("who-name").textContent = S.name || "Gardener";
+  document.getElementById("who-title").textContent = S.title && ACH_BY[S.title] ? ACH_BY[S.title].title : "Tap Herbarium → Titles to show a title";
+  const views = { garden: ViewGarden, focus: ViewFocus, shed: ViewShed, shop: ViewShop, book: ViewBook };
+  const v = settingsOpen ? ViewSettings : views[view];
+  document.getElementById("app").replaceChildren(...[].concat(v()).flat(Infinity).filter(Boolean));
+  document.getElementById("nav").replaceChildren(...NAV.map(([k, em, label]) =>
+    el("button", { "aria-current": !settingsOpen && view === k ? "page" : null, onclick: () => { view = k; settingsOpen = false; selTile = null; moving = false; picking = null; placing = null; hookPick = null; confirmKey = null; render(); window.scrollTo(0, 0); } }, el("span", { text: em, "aria-hidden": "true" }), label)));
+}
+document.getElementById("gear").addEventListener("click", () => { settingsOpen = !settingsOpen; confirmKey = null; render(); window.scrollTo(0, 0); });
+
+/* ============ While you were away ============ */
+function welcomeBack(awayMs) {
+  const hrs = Math.floor(awayMs / 3600000); if (hrs < 3) return;
+  const t = dayKey(), b = basketInfo();
+  const thirsty = S.habits.filter(isThirsty).length, todo = S.habits.filter(h => !h.done[t]).length;
+  const items = [];
+  if (b.gold >= 1) items.push(`🧺 ${b.gold} gold is waiting in your basket`);
+  if (todo) items.push(`💧 ${todo} ${todo === 1 ? "plant" : "plants"} to water today`);
+  if (thirsty) items.push(`🥀 ${thirsty} thirsty ${thirsty === 1 ? "plant needs" : "plants need"} you. A drink brings ${thirsty === 1 ? "it" : "them"} back`);
+  const wk = weekWatered(); if (!S.packets[weekKey()]) items.push(`🎁 ${wk}/5 days toward this week's seed packet`);
+  items.push(`🦋 ${Math.round(butterflyChance(beauty()) * 100)}% butterfly chance on your first watering`);
+  modal("🌤️", `Welcome back${S.name ? ", " + S.name : ""}!`, `You were away ${hrs >= 24 ? Math.floor(hrs / 24) + " days" : hrs + " hours"}. Your garden kept growing.`, el("ul", {}, items.map(i => el("li", { text: i }))));
+}
+
+/* ============ Start ============ */
+S = load(); const firstRun = !S;
+S = fill(S || newState());
+settle();
+if (S.focus.active) { view = "focus"; focusCheck(); if (S.focus.active) { keepAwake(); runTick(); } }
+const away = Date.now() - (S.lastOpen || Date.now());
+S.lastOpen = Date.now(); checkAchievements(); save(); render();
+if (firstRun) modal("🌱", "Welcome to Garden", "Each habit is a plant. Water it by doing the habit, and watch it grow from seed to full bloom over 66 days. Don't chase butterflies. Build a garden.");
+else if (!S.focus.active) welcomeBack(away);
+try { navigator.storage?.persist?.(); } catch {}
+let lastDay = dayKey();
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { S.lastOpen = Date.now(); save(); return; }
+  const awayMs = Date.now() - (S.lastOpen || Date.now()); S.lastOpen = Date.now();
+  if (S.focus.active) { focusCheck(); if (S.focus.active) keepAwake(); return; }
+  if (dayKey() !== lastDay) { lastDay = dayKey(); settle(); }
+  save(); render(); welcomeBack(awayMs);
+});
+setInterval(() => { if (dayKey() !== lastDay) { lastDay = dayKey(); if (settle()) save(); if (!S.focus.active) render(); } else if (view === "garden" && !settingsOpen && !document.querySelector(".modal") && selTile == null && !placing) { /* refresh the basket bar */ const g = basketInfo(); const bar = document.querySelector(".basket .bar > i"); if (bar) bar.style.width = Math.round(g.hrs / 8 * 100) + "%"; } }, 60000);
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
